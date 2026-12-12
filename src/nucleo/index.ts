@@ -21,7 +21,16 @@ export * from './inferencia/enumeracionCompleta';
 export * from './inferencia/eliminacionVariables';
 
 export * from './persistencia/esquema';
+export * from './persistencia/esquemaHmm';
 export * from './persistencia/serializador';
 export * from './persistencia/formateadorReporte';
+export * from './persistencia/formateadorReporteHmm';
 
-export * from './aprendizaje/tipos';
+export * from './hmm/tipos';
+export * from './hmm/selectorAlgoritmo';
+export * from './hmm/validadores';
+export * from './hmm/enumeracionHmm';
+export * from './hmm/forward';
+export * from './hmm/backward';
+export * from './hmm/viterbi';
+export * from './hmm/baumWelch';

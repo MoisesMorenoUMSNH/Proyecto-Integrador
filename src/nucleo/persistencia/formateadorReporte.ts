@@ -48,10 +48,7 @@ export function formatearReporteMarkdown(
 ): string {
   const secciones: string[] = [];
 
-  secciones.push(`# Reporte de Red Bayesiana: ${red.metadatos.titulo}`);
-  if (red.metadatos.descripcion) {
-    secciones.push(`> ${red.metadatos.descripcion}`);
-  }
+  secciones.push(`# ${red.metadatos.titulo}`);
 
   const elementosMeta: string[] = [`- **ID:** \`${red.metadatos.id}\``];
   if (red.metadatos.dominio) {
@@ -60,35 +57,32 @@ export function formatearReporteMarkdown(
   if (red.metadatos.autor) {
     elementosMeta.push(`- **Autor:** ${red.metadatos.autor}`);
   }
-  elementosMeta.push(`- **Número de nodos:** ${red.nodos.length}`);
+  elementosMeta.push(`- **Nodos:** ${red.nodos.length}`);
   secciones.push(elementosMeta.join('\n'));
 
-  // 1. Diccionario de Variables
-  secciones.push('## 1. Estructura del DAG y Diccionario de Variables');
+  secciones.push('## 1. Variables y Estructura');
   const lineasDiccionario = [
-    '| ID | Nombre | Estados | Padres Directos | Significado |',
-    '| --- | --- | --- | --- | --- |',
+    '| ID | Variable | Estados | Padres |',
+    '| --- | --- | --- | --- |',
   ];
   for (const nodo of red.nodos) {
     const textoPadres = nodo.padres.length > 0 ? nodo.padres.join(', ') : '—';
-    const textoDescripcion = nodo.descripcion ?? nodo.nombre;
     lineasDiccionario.push(
-      `| \`${nodo.id}\` | ${nodo.nombre} | ${nodo.estados.join(', ')} | ${textoPadres} | ${textoDescripcion} |`,
+      `| \`${nodo.id}\` | ${nodo.nombre} | ${nodo.estados.join(', ')} | ${textoPadres} |`,
     );
   }
   secciones.push(lineasDiccionario.join('\n'));
 
-  // 2. CPTs
-  secciones.push('## 2. Tablas de Probabilidad Condicional (CPTs)');
+  secciones.push('## 2. Tablas CPT');
   for (const nodo of red.nodos) {
     const titulo =
       nodo.padres.length > 0
-        ? `### Nodo \`${nodo.id}\` (${nodo.nombre}) — $P(${nodo.id} \\mid ${nodo.padres.join(', ')})$`
-        : `### Nodo \`${nodo.id}\` (${nodo.nombre}) — $P(${nodo.id})$`;
+        ? `### \`${nodo.id}\` (${nodo.nombre}) — $P(${nodo.id} \\mid ${nodo.padres.join(', ')})$`
+        : `### \`${nodo.id}\` (${nodo.nombre}) — $P(${nodo.id})$`;
 
     const encabezados = [
       ...nodo.padres,
-      ...nodo.estados.map((estado) => `P(${nodo.id}=${estado})`),
+      ...nodo.estados.map((estado) => `${nodo.id}=${estado}`),
     ];
     const lineasTabla = [
       titulo,
@@ -111,39 +105,32 @@ export function formatearReporteMarkdown(
     return `${secciones.join('\n\n')}\n`;
   }
 
-  // 3. Traza de 6 Pasos de Eliminación de Variables
   secciones.push('---');
-  secciones.push(
-    '## 3. Inferencia Exacta por Eliminación de Variables (Traza de 6 Pasos)',
-  );
+  secciones.push('## 3. Eliminación de Variables');
 
-  // Paso 1
   const entradasEvidencia = Object.entries(traza.paso1.evidencia);
   const textoEvidencia =
     entradasEvidencia.length > 0
       ? entradasEvidencia.map(([clave, valor]) => `${clave}=${valor}`).join(', ')
-      : 'Ninguna (consulta marginal)';
+      : 'Ninguna (marginal)';
 
   secciones.push(
     [
-      '### Paso 1. Plantear la consulta',
-      `- **Variables de consulta ($Q$):** \`${traza.paso1.variablesConsulta.join(', ')}\``,
-      `- **Evidencia observada ($E=e$):** \`${textoEvidencia}\``,
-      `- **Variables ocultas iniciales ($Y$):** \`${traza.paso1.todasVariablesOcultas.join(', ') || 'Ninguna'}\``,
-      `- **Tipo de inferencia:** **${traza.paso1.clasificacion.etiqueta}** — ${traza.paso1.clasificacion.explicacion}`,
+      '### Paso 1. Consulta simbólica',
+      `- **Consulta ($Q$):** \`${traza.paso1.variablesConsulta.join(', ')}\``,
+      `- **Evidencia ($E$):** \`${textoEvidencia}\``,
+      `- **Ocultas ($Y$):** \`${traza.paso1.todasVariablesOcultas.join(', ') || 'Ninguna'}\``,
+      `- **Tipo:** ${traza.paso1.clasificacion.etiqueta}`,
       '',
       `$$${traza.paso1.latexSimbolico}$$`,
     ].join('\n'),
   );
 
-  // Paso 2
   const idsPodados = traza.paso2.nodosPodados.map((nodo) => nodo.id);
   const lineasPaso2 = [
-    '### Paso 2. Podar variables irrelevantes',
-    idsPodados.length > 0
-      ? `- **Nodos podados (no son ancestros de $Q \\cup E$):** \`${idsPodados.join(', ')}\``
-      : '- **Nodos podados:** Ninguno (todas las variables son ancestros de la consulta o de la evidencia).',
-    `- **Variables activas tras la poda:** \`${traza.paso2.nodosActivos.map((nodo) => nodo.id).join(', ')}\``,
+    '### Paso 2. Poda de variables',
+    `- **Podadas:** ${idsPodados.length > 0 ? `\`${idsPodados.join(', ')}\`` : 'Ninguna'}`,
+    `- **Activas:** \`${traza.paso2.nodosActivos.map((nodo) => nodo.id).join(', ')}\``,
     '',
     `$$${traza.paso2.latexSimbolicoReducido}$$`,
   ];
@@ -153,45 +140,39 @@ export function formatearReporteMarkdown(
   ) {
     lineasPaso2.push(
       '',
-      `> **Atajo por Manta de Markov detectado:** Toda la manta de Markov está observada: $$${traza.paso2.atajoMantaMarkov.latexProporcional}$$`,
+      `> **Manta de Markov observada:** $$${traza.paso2.atajoMantaMarkov.latexProporcional}$$`,
     );
   }
   secciones.push(lineasPaso2.join('\n'));
 
-  // Paso 3
-  const bloquesPaso3 = ['### Paso 3. Factores iniciales y restricción por evidencia'];
+  const bloquesPaso3 = ['### Paso 3. Factores iniciales'];
   for (const entrada of traza.paso3.entradas) {
     bloquesPaso3.push(
-      `#### Factor \`${entrada.factor.id}\` (${entrada.factor.etiquetaOrigen})`,
+      `#### \`${entrada.factor.id}\` (${entrada.factor.etiquetaOrigen})`,
       renderizarTablaMarkdownFactor(entrada.factor, entrada.factor.id, false),
     );
   }
   secciones.push(bloquesPaso3.join('\n\n'));
 
-  // Paso 4
   secciones.push(
     [
-      '### Paso 4. Orden de eliminación ($\\pi$)',
-      `- **Estrategia seleccionada:** \`${traza.paso4.estrategia}\``,
-      `- **Orden de eliminación:** \`${traza.paso4.ordenEliminacion.join(' → ') || '(sin variables ocultas)'}\``,
-      `- **Ancho máximo de factor creado ($\\omega_g$):** ${traza.paso4.metricas.maxTamanoAlcanceFactorCreado} variable(s)`,
-      `- **Tamaño del factor más grande formado:** ${traza.paso4.metricas.maxTamanoAlcanceFactorFormado} variable(s)`,
+      '### Paso 4. Orden de eliminación',
+      `- **Estrategia:** \`${traza.paso4.estrategia}\``,
+      `- **Orden ($\\pi$):** \`${traza.paso4.ordenEliminacion.join(' → ') || '∅'}\``,
+      `- **Ancho inducido:** ${traza.paso4.metricas.maxTamanoAlcanceFactorFormado} variable(s)`,
     ].join('\n'),
   );
 
-  // Paso 5
-  const bloquesPaso5 = ['### Paso 5. Ciclo de Eliminación (Suma-Producto)'];
+  const bloquesPaso5 = ['### Paso 5. Eliminación suma-producto'];
   if (traza.paso5.subPasos.length === 0) {
-    bloquesPaso5.push(
-      '_No quedan variables ocultas activas por eliminar; se pasa directamente a la multiplicación final._',
-    );
+    bloquesPaso5.push('_Sin variables ocultas activas por eliminar._');
   } else {
     for (const subPaso of traza.paso5.subPasos) {
       bloquesPaso5.push(
         [
           `#### Paso ${subPaso.etiquetaSubPaso}. Eliminar \`${subPaso.variable}\``,
-          `- **Factores que contienen a \`${subPaso.variable}\`:** ${subPaso.etiquetasFactoresInvolucrados.map((etiqueta) => `\`${etiqueta}\``).join(', ')}`,
-          `- **Multiplicaciones en este paso:** ${subPaso.multiplicaciones}`,
+          `- **Factores:** ${subPaso.etiquetasFactoresInvolucrados.map((etiqueta) => `\`${etiqueta}\``).join(', ')}`,
+          `- **Multiplicaciones:** ${subPaso.multiplicaciones}`,
           '',
           `$$${subPaso.latexSimbolico}$$`,
           '',
@@ -200,27 +181,22 @@ export function formatearReporteMarkdown(
             subPaso.nuevoFactor.id,
             true,
           ),
-          '',
-          `- **Factores que quedan:** ${subPaso.etiquetasFactoresRestantes.map((etiqueta) => `\`${etiqueta}\``).join(', ')}`,
         ].join('\n'),
       );
     }
   }
   secciones.push(bloquesPaso5.join('\n\n'));
 
-  // Paso 6
   const bloquesPaso6 = [
-    '### Paso 6. Multiplicación final, Normalización y Verificación',
-    '#### Producto no normalizado de factores restantes',
+    '### Paso 6. Normalización y posterior final',
     renderizarTablaMarkdownFactor(
       traza.paso6.factorNoNormalizado,
       'No normalizado',
       true,
     ),
     traza.paso6.esEvidenciaImposible
-      ? '> **Evidencia imposible:** $P(\\mathbf{e}) = 0$. La combinación observada tiene probabilidad conjunta nula en el modelo.'
-      : `- **Probabilidad de la evidencia $P(\\mathbf{e})$:** \`${formatearNumeroAcademico(traza.paso6.probabilidadEvidencia)}\`\n- **Constante de normalización $\\alpha = 1 / P(\\mathbf{e})$:** \`${formatearNumeroAcademico(traza.paso6.alfa ?? 0)}\``,
-    '#### Distribución Condicional Posterior Normalizada',
+      ? '> **Evidencia imposible:** $P(\\mathbf{e}) = 0$.'
+      : `- **$P(\\mathbf{e})$:** \`${formatearNumeroAcademico(traza.paso6.probabilidadEvidencia)}\`\n- **$\\alpha$:** \`${formatearNumeroAcademico(traza.paso6.alfa ?? 0)}\``,
     renderizarTablaMarkdownFactor(
       traza.paso6.factorPosterior,
       traza.paso6.factorPosterior.id,
@@ -232,12 +208,9 @@ export function formatearReporteMarkdown(
     const vf = traza.paso6.verdadFundamental;
     bloquesPaso6.push(
       [
-        '#### Comprobación Automática (Verdad Fundamental por Enumeración de la Conjunta Completa)',
-        `- **Estado de verificación:** ${vf.verificado ? 'VERIFICADO (coincidencia exacta)' : 'DISCREPANCIA DETECTADA'}`,
-        `- **Diferencia absoluta máxima:** \`${vf.diferenciaAbsolutaMaxima.toExponential(3)}\``,
-        `- **Multiplicaciones Eliminación de Variables:** **${vf.multiplicacionesEliminacionVariables}**`,
-        `- **Multiplicaciones Enumeración Completa (${vf.terminosEnumerados} términos):** **${vf.multiplicacionesEnumeracion}**`,
-        `- **Ahorro computacional:** **${vf.multiplicacionesAhorradas}** multiplicaciones ahorradas (${vf.porcentajeAhorro.toFixed(1)}%)`,
+        '#### Verificación por enumeración',
+        `- **Estado:** ${vf.verificado ? 'VERIFICADO' : 'DISCREPANCIA'} ($|\\Delta|_{\\max} = ${vf.diferenciaAbsolutaMaxima.toExponential(3)}$)`,
+        `- **Multiplicaciones (VE vs. enumeración):** ${vf.multiplicacionesEliminacionVariables} vs. ${vf.multiplicacionesEnumeracion} (${vf.porcentajeAhorro.toFixed(1)}% ahorro)`,
       ].join('\n'),
     );
   }

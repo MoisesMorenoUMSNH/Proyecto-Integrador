@@ -42,6 +42,7 @@ export const EsquemaConsultaPredefinidaJson = z.object({
 });
 
 export const EsquemaRedJson = z.object({
+  tipoModelo: z.literal('red-bayesiana').optional(),
   versionEsquema: z.literal('1.0'),
   metadatos: z.object({
     id: z.string().min(1),
@@ -56,7 +57,7 @@ export const EsquemaRedJson = z.object({
   consultasPredefinidas: z.array(EsquemaConsultaPredefinidaJson).optional(),
 });
 
-function formatearRutaZod(ruta: readonly PropertyKey[]): string {
+export function formatearRutaZod(ruta: readonly PropertyKey[]): string {
   if (ruta.length === 0) return '(raíz)';
   return ruta
     .map((segmento, indice) =>
