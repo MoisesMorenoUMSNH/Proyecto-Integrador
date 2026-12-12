@@ -15,7 +15,7 @@ const REGEX_ID_NODO_VALIDO = /^[A-Za-z][A-Za-z0-9_]*$/;
 /**
  * Valida que la red contenga entre 3 y 10 nodos inclusive.
  */
-export function validarConteoNodos(nodos: readonly NodoBayes[]): ProblemaValidacion[] {
+function validarConteoNodos(nodos: readonly NodoBayes[]): ProblemaValidacion[] {
   const problemas: ProblemaValidacion[] = [];
   if (nodos.length < MIN_NODOS_RED) {
     problemas.push({
@@ -38,7 +38,7 @@ export function validarConteoNodos(nodos: readonly NodoBayes[]): ProblemaValidac
 /**
  * Valida la Tabla de Probabilidad Condicional (CPT) de un nodo frente a sus estados y los dominios de sus padres.
  */
-export function validarCptNodo(
+function validarCptNodo(
   nodo: NodoBayes,
   nodosPorId: ReadonlyMap<IdNodo, NodoBayes>,
   epsilon: number = EPSILON_SUMA_PROBABILIDAD,

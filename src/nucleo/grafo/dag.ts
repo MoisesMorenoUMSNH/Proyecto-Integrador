@@ -42,7 +42,7 @@ export function obtenerMapaHijos(nodos: readonly NodoBayes[]): Map<IdNodo, IdNod
  * sobre las aristas padre -> hijo.
  * Devuelve la ruta cerrada del ciclo (ej. ["B", "C", "D", "B"] o ["A", "A"]) si existe, o `null` si es un DAG válido.
  */
-export function detectarCicloDirigido(nodos: readonly NodoBayes[]): IdNodo[] | null {
+function detectarCicloDirigido(nodos: readonly NodoBayes[]): IdNodo[] | null {
   for (const nodo of nodos) {
     if (nodo.padres.includes(nodo.id)) {
       return [nodo.id, nodo.id];

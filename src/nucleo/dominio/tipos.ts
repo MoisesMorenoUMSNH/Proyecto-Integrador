@@ -93,8 +93,8 @@ export type CodigoErrorValidacion =
   | 'ERROR_VALIDACION_ESQUEMA';
 
 /** Estructura uniforme de diagnóstico para errores sintácticos, topológicos o matemáticos. */
-export interface ProblemaValidacion {
-  readonly codigo: CodigoErrorValidacion;
+export interface ProblemaValidacion<TCodigo extends string = CodigoErrorValidacion> {
+  readonly codigo: TCodigo;
   readonly severidad: 'error' | 'advertencia';
   readonly idNodo?: IdNodo;
   readonly mensaje: string;

@@ -69,7 +69,7 @@ export function autocompletarFilaBinaria(probabilidadPrimerEstado: number): numb
 /**
  * Construye un mapa de probabilidades uniformes sobre `estados` cuya suma es estrictamente 1.0.
  */
-export function construirProbabilidadesUniformes(
+function construirProbabilidadesUniformes(
   estados: readonly ValorEstado[],
 ): Record<ValorEstado, number> {
   if (estados.length === 0) {
@@ -251,46 +251,4 @@ export function normalizarDistribucionFila(
   });
 
   return siguientesProbs;
-}
-
-/**
- * Renombra un nodo de manera pura e inmutable en una Red Bayesiana, actualizando su propio ID,
- * las listas de padres de todos los nodos descendientes y las claves de sus filas CPT.
- */
-export function renombrarNodoEnRed(
-  red: RedBayesiana,
-  idActual: IdNodo,
-  nuevoId: IdNodo,
-): RedBayesiana {
-  if (idActual === nuevoId) return red;
-
-  const nodosActualizados: NodoBayes[] = red.nodos.map((nodo) => {
-    if (nodo.id === idActual) {
-      return { ...nodo, id: nuevoId };
-    }
-    if (!nodo.padres.includes(idActual)) {
-      return nodo;
-    }
-    const nuevosPadres = nodo.padres.map((p) => (p === idActual ? nuevoId : p));
-    const nuevaCpt: FilaCPT[] = nodo.cpt.map((fila) => {
-      const nuevoCuando: Record<IdNodo, ValorEstado> = {};
-      for (const [clave, valor] of Object.entries(fila.cuando)) {
-        nuevoCuando[clave === idActual ? nuevoId : clave] = valor;
-      }
-      return {
-        cuando: nuevoCuando,
-        probabilidades: { ...fila.probabilidades },
-      };
-    });
-    return {
-      ...nodo,
-      padres: nuevosPadres,
-      cpt: nuevaCpt,
-    };
-  });
-
-  return {
-    ...red,
-    nodos: nodosActualizados,
-  };
 }
