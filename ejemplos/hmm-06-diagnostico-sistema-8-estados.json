@@ -1,0 +1,361 @@
+{
+  "tipoModelo": "hmm",
+  "versionEsquema": "1.0",
+  "metadatos": {
+    "id": "hmm-diagnostico-sistema-8-estados",
+    "titulo": "HMM 6: Diagnóstico de Clúster (8 estados)",
+    "autor": "Modelos Probabilistas · FIE-UMSNH",
+    "dominio": "Sistemas"
+  },
+  "estados": [
+    {
+      "id": "S1",
+      "nombre": "Reposo",
+      "posicion": {
+        "x": 528,
+        "y": 80
+      }
+    },
+    {
+      "id": "S2",
+      "nombre": "Nominal",
+      "posicion": {
+        "x": 845,
+        "y": 211
+      }
+    },
+    {
+      "id": "S3",
+      "nombre": "PicoCPU",
+      "posicion": {
+        "x": 976,
+        "y": 528
+      }
+    },
+    {
+      "id": "S4",
+      "nombre": "FugaMem",
+      "posicion": {
+        "x": 845,
+        "y": 845
+      }
+    },
+    {
+      "id": "S5",
+      "nombre": "CuelloIO",
+      "posicion": {
+        "x": 528,
+        "y": 976
+      }
+    },
+    {
+      "id": "S6",
+      "nombre": "RedLenta",
+      "posicion": {
+        "x": 211,
+        "y": 845
+      }
+    },
+    {
+      "id": "S7",
+      "nombre": "Failover",
+      "posicion": {
+        "x": 80,
+        "y": 528
+      }
+    },
+    {
+      "id": "S8",
+      "nombre": "Recupera",
+      "posicion": {
+        "x": 211,
+        "y": 211
+      }
+    }
+  ],
+  "simbolos": [
+    {
+      "id": "OK",
+      "nombre": "Telemetría OK"
+    },
+    {
+      "id": "CPU",
+      "nombre": "Alerta CPU"
+    },
+    {
+      "id": "RAM",
+      "nombre": "Uso RAM alto"
+    },
+    {
+      "id": "Disco",
+      "nombre": "Latencia disco"
+    },
+    {
+      "id": "Cola",
+      "nombre": "Cola llena"
+    },
+    {
+      "id": "Drop",
+      "nombre": "Pérdida paquetes"
+    },
+    {
+      "id": "Reset",
+      "nombre": "Reinicio nodo"
+    },
+    {
+      "id": "Sync",
+      "nombre": "Sincronización"
+    }
+  ],
+  "pi": [
+    0.3,
+    0.35,
+    0.1,
+    0.05,
+    0.05,
+    0.05,
+    0.05,
+    0.05
+  ],
+  "A": [
+    [
+      0.45,
+      0.45,
+      0.05,
+      0,
+      0.05,
+      0,
+      0,
+      0
+    ],
+    [
+      0.1,
+      0.5,
+      0.15,
+      0.1,
+      0.1,
+      0.05,
+      0,
+      0
+    ],
+    [
+      0,
+      0.2,
+      0.4,
+      0.15,
+      0.1,
+      0,
+      0.15,
+      0
+    ],
+    [
+      0,
+      0.1,
+      0.15,
+      0.4,
+      0.15,
+      0,
+      0.2,
+      0
+    ],
+    [
+      0,
+      0.15,
+      0.1,
+      0.1,
+      0.4,
+      0.15,
+      0.1,
+      0
+    ],
+    [
+      0,
+      0.15,
+      0,
+      0,
+      0.15,
+      0.45,
+      0.2,
+      0.05
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.1,
+      0.35,
+      0.55
+    ],
+    [
+      0.2,
+      0.5,
+      0,
+      0,
+      0,
+      0,
+      0.05,
+      0.25
+    ]
+  ],
+  "B": [
+    [
+      0.6,
+      0.1,
+      0.1,
+      0.05,
+      0.05,
+      0,
+      0,
+      0.1
+    ],
+    [
+      0.55,
+      0.15,
+      0.1,
+      0.05,
+      0.05,
+      0.05,
+      0,
+      0.05
+    ],
+    [
+      0.05,
+      0.55,
+      0.15,
+      0.05,
+      0.15,
+      0.05,
+      0,
+      0
+    ],
+    [
+      0.05,
+      0.1,
+      0.55,
+      0.05,
+      0.1,
+      0.05,
+      0.1,
+      0
+    ],
+    [
+      0.05,
+      0.05,
+      0.05,
+      0.5,
+      0.2,
+      0.05,
+      0.05,
+      0.05
+    ],
+    [
+      0.05,
+      0,
+      0.05,
+      0.05,
+      0.25,
+      0.5,
+      0.05,
+      0.05
+    ],
+    [
+      0,
+      0.05,
+      0.05,
+      0.05,
+      0.15,
+      0.2,
+      0.4,
+      0.1
+    ],
+    [
+      0.2,
+      0.05,
+      0.05,
+      0.05,
+      0.05,
+      0.05,
+      0.15,
+      0.4
+    ]
+  ],
+  "secuenciasPredefinidas": [
+    {
+      "id": "hmm6-evaluacion",
+      "etiqueta": "Evaluación P(O | λ) — Serie de 16 eventos",
+      "problemaSugerido": "evaluacion-hmm",
+      "observaciones": [
+        "OK",
+        "OK",
+        "CPU",
+        "CPU",
+        "RAM",
+        "Disco",
+        "Cola",
+        "Drop",
+        "Reset",
+        "Sync",
+        "OK",
+        "OK",
+        "CPU",
+        "Cola",
+        "Sync",
+        "OK"
+      ]
+    },
+    {
+      "id": "hmm6-decodificacion",
+      "etiqueta": "Viterbi Q* — Incidente de 18 lecturas",
+      "problemaSugerido": "decodificacion-hmm",
+      "observaciones": [
+        "OK",
+        "CPU",
+        "CPU",
+        "RAM",
+        "RAM",
+        "Disco",
+        "Cola",
+        "Drop",
+        "Drop",
+        "Reset",
+        "Reset",
+        "Sync",
+        "Sync",
+        "OK",
+        "CPU",
+        "Cola",
+        "Drop",
+        "Reset"
+      ]
+    },
+    {
+      "id": "hmm6-aprendizaje",
+      "etiqueta": "Baum-Welch (EM) — Registro de 20 lecturas",
+      "problemaSugerido": "aprendizaje-hmm",
+      "observaciones": [
+        "OK",
+        "OK",
+        "CPU",
+        "RAM",
+        "Disco",
+        "Cola",
+        "Drop",
+        "Reset",
+        "Sync",
+        "OK",
+        "CPU",
+        "CPU",
+        "RAM",
+        "Disco",
+        "Drop",
+        "Reset",
+        "Sync",
+        "OK",
+        "OK",
+        "Sync"
+      ]
+    }
+  ]
+}

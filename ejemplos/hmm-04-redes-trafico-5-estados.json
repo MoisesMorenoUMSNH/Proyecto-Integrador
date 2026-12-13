@@ -1,0 +1,209 @@
+{
+  "tipoModelo": "hmm",
+  "versionEsquema": "1.0",
+  "metadatos": {
+    "id": "hmm-redes-trafico-5-estados",
+    "titulo": "HMM 4: Estado de Servidor y Tráfico (5 estados)",
+    "autor": "Modelos Probabilistas · FIE-UMSNH",
+    "dominio": "Redes"
+  },
+  "estados": [
+    {
+      "id": "OPT",
+      "nombre": "Óptimo",
+      "posicion": {
+        "x": 360,
+        "y": 80
+      }
+    },
+    {
+      "id": "ALT",
+      "nombre": "Carga Alta",
+      "posicion": {
+        "x": 626,
+        "y": 273
+      }
+    },
+    {
+      "id": "SAT",
+      "nombre": "Saturado",
+      "posicion": {
+        "x": 525,
+        "y": 587
+      }
+    },
+    {
+      "id": "DEG",
+      "nombre": "Degradado",
+      "posicion": {
+        "x": 195,
+        "y": 587
+      }
+    },
+    {
+      "id": "CAI",
+      "nombre": "Caído",
+      "posicion": {
+        "x": 94,
+        "y": 273
+      }
+    }
+  ],
+  "simbolos": [
+    {
+      "id": "PingOK",
+      "nombre": "Ping OK"
+    },
+    {
+      "id": "LatBaja",
+      "nombre": "Latencia baja"
+    },
+    {
+      "id": "LatMed",
+      "nombre": "Latencia media"
+    },
+    {
+      "id": "LatAlta",
+      "nombre": "Latencia alta"
+    },
+    {
+      "id": "Timeout",
+      "nombre": "Timeout"
+    },
+    {
+      "id": "Err5xx",
+      "nombre": "Error 5xx"
+    }
+  ],
+  "pi": [
+    0.55,
+    0.25,
+    0.1,
+    0.05,
+    0.05
+  ],
+  "A": [
+    [
+      0.65,
+      0.35,
+      0,
+      0,
+      0
+    ],
+    [
+      0.25,
+      0.45,
+      0.3,
+      0,
+      0
+    ],
+    [
+      0,
+      0.2,
+      0.45,
+      0.35,
+      0
+    ],
+    [
+      0,
+      0,
+      0.2,
+      0.45,
+      0.35
+    ],
+    [
+      0.15,
+      0,
+      0,
+      0.35,
+      0.5
+    ]
+  ],
+  "B": [
+    [
+      0.6,
+      0.25,
+      0.1,
+      0.05,
+      0,
+      0
+    ],
+    [
+      0.15,
+      0.45,
+      0.25,
+      0.1,
+      0.05,
+      0
+    ],
+    [
+      0,
+      0.1,
+      0.35,
+      0.35,
+      0.15,
+      0.05
+    ],
+    [
+      0,
+      0.05,
+      0.15,
+      0.3,
+      0.35,
+      0.15
+    ],
+    [
+      0,
+      0,
+      0,
+      0.05,
+      0.45,
+      0.5
+    ]
+  ],
+  "secuenciasPredefinidas": [
+    {
+      "id": "hmm4-evaluacion",
+      "etiqueta": "Evaluación P(O | λ) — [PingOK, LatBaja, LatMed, LatAlta, Timeout]",
+      "problemaSugerido": "evaluacion-hmm",
+      "observaciones": [
+        "PingOK",
+        "LatBaja",
+        "LatMed",
+        "LatAlta",
+        "Timeout"
+      ]
+    },
+    {
+      "id": "hmm4-decodificacion",
+      "etiqueta": "Viterbi Q* — [LatBaja, LatMed, LatAlta, Timeout, Err5xx]",
+      "problemaSugerido": "decodificacion-hmm",
+      "observaciones": [
+        "LatBaja",
+        "LatMed",
+        "LatAlta",
+        "Timeout",
+        "Err5xx"
+      ]
+    },
+    {
+      "id": "hmm4-aprendizaje",
+      "etiqueta": "Baum-Welch (EM) — Tráfico de 12 intervalos",
+      "problemaSugerido": "aprendizaje-hmm",
+      "observaciones": [
+        "PingOK",
+        "LatBaja",
+        "LatMed",
+        "LatAlta",
+        "Timeout",
+        "Err5xx",
+        "Timeout",
+        "LatAlta",
+        "LatMed",
+        "LatBaja",
+        "PingOK",
+        "PingOK"
+      ]
+    }
+  ]
+}

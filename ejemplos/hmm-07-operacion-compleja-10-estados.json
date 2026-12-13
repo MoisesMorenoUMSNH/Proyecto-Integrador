@@ -1,0 +1,475 @@
+{
+  "tipoModelo": "hmm",
+  "versionEsquema": "1.0",
+  "metadatos": {
+    "id": "hmm-operacion-compleja-10-estados",
+    "titulo": "HMM 7: Planta Automatizada (10 estados)",
+    "autor": "Modelos Probabilistas · FIE-UMSNH",
+    "dominio": "Operaciones"
+  },
+  "estados": [
+    {
+      "id": "E0",
+      "nombre": "Arranque",
+      "posicion": {
+        "x": 640,
+        "y": 80
+      }
+    },
+    {
+      "id": "E1",
+      "nombre": "Calibra",
+      "posicion": {
+        "x": 969,
+        "y": 187
+      }
+    },
+    {
+      "id": "E2",
+      "nombre": "ProdA",
+      "posicion": {
+        "x": 1173,
+        "y": 467
+      }
+    },
+    {
+      "id": "E3",
+      "nombre": "ProdB",
+      "posicion": {
+        "x": 1173,
+        "y": 813
+      }
+    },
+    {
+      "id": "E4",
+      "nombre": "Inspec",
+      "posicion": {
+        "x": 969,
+        "y": 1093
+      }
+    },
+    {
+      "id": "E5",
+      "nombre": "Ajuste",
+      "posicion": {
+        "x": 640,
+        "y": 1200
+      }
+    },
+    {
+      "id": "E6",
+      "nombre": "Alerta",
+      "posicion": {
+        "x": 311,
+        "y": 1093
+      }
+    },
+    {
+      "id": "E7",
+      "nombre": "Pausa",
+      "posicion": {
+        "x": 107,
+        "y": 813
+      }
+    },
+    {
+      "id": "E8",
+      "nombre": "Manto",
+      "posicion": {
+        "x": 107,
+        "y": 467
+      }
+    },
+    {
+      "id": "E9",
+      "nombre": "Cierre",
+      "posicion": {
+        "x": 311,
+        "y": 187
+      }
+    }
+  ],
+  "simbolos": [
+    {
+      "id": "Init",
+      "nombre": "Inicio ciclo"
+    },
+    {
+      "id": "CalOK",
+      "nombre": "Calibrado"
+    },
+    {
+      "id": "Flujo",
+      "nombre": "Flujo continuo"
+    },
+    {
+      "id": "Lote",
+      "nombre": "Lote completo"
+    },
+    {
+      "id": "Laser",
+      "nombre": "Escaneo láser"
+    },
+    {
+      "id": "Desvio",
+      "nombre": "Desviación"
+    },
+    {
+      "id": "Alarma",
+      "nombre": "Alarma"
+    },
+    {
+      "id": "Espera",
+      "nombre": "Espera"
+    },
+    {
+      "id": "Pieza",
+      "nombre": "Cambio pieza"
+    },
+    {
+      "id": "Fin",
+      "nombre": "Fin turno"
+    }
+  ],
+  "pi": [
+    0.4,
+    0.2,
+    0.1,
+    0.05,
+    0.05,
+    0.05,
+    0.05,
+    0.04,
+    0.03,
+    0.03
+  ],
+  "A": [
+    [
+      0.25,
+      0.6,
+      0.1,
+      0,
+      0,
+      0,
+      0.05,
+      0,
+      0,
+      0
+    ],
+    [
+      0.05,
+      0.25,
+      0.4,
+      0.2,
+      0,
+      0.1,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0.05,
+      0.45,
+      0.2,
+      0.25,
+      0,
+      0.05,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0.2,
+      0.45,
+      0.25,
+      0.05,
+      0.05,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0.2,
+      0.2,
+      0.2,
+      0.25,
+      0.05,
+      0,
+      0,
+      0.1
+    ],
+    [
+      0,
+      0.15,
+      0.25,
+      0.25,
+      0.1,
+      0.2,
+      0.05,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.15,
+      0.25,
+      0.35,
+      0.25,
+      0
+    ],
+    [
+      0.1,
+      0.15,
+      0,
+      0,
+      0,
+      0.15,
+      0.05,
+      0.25,
+      0.2,
+      0.1
+    ],
+    [
+      0.15,
+      0.35,
+      0,
+      0,
+      0,
+      0.1,
+      0,
+      0.05,
+      0.3,
+      0.05
+    ],
+    [
+      0.3,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.1,
+      0.05,
+      0.55
+    ]
+  ],
+  "B": [
+    [
+      0.6,
+      0.2,
+      0.05,
+      0,
+      0,
+      0,
+      0.05,
+      0.1,
+      0,
+      0
+    ],
+    [
+      0.1,
+      0.55,
+      0.1,
+      0.05,
+      0.1,
+      0.05,
+      0,
+      0.05,
+      0,
+      0
+    ],
+    [
+      0,
+      0.05,
+      0.5,
+      0.2,
+      0.15,
+      0.05,
+      0.05,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0.05,
+      0.2,
+      0.5,
+      0.15,
+      0.05,
+      0.05,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0.05,
+      0.05,
+      0.05,
+      0.55,
+      0.2,
+      0.05,
+      0,
+      0,
+      0.05
+    ],
+    [
+      0,
+      0.15,
+      0.1,
+      0.1,
+      0.15,
+      0.4,
+      0.05,
+      0,
+      0.05,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0.05,
+      0.2,
+      0.5,
+      0.15,
+      0.1,
+      0
+    ],
+    [
+      0.05,
+      0.05,
+      0,
+      0,
+      0,
+      0.05,
+      0.1,
+      0.55,
+      0.1,
+      0.1
+    ],
+    [
+      0.05,
+      0.15,
+      0,
+      0,
+      0.05,
+      0.1,
+      0.05,
+      0.1,
+      0.45,
+      0.05
+    ],
+    [
+      0.1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.15,
+      0.05,
+      0.7
+    ]
+  ],
+  "secuenciasPredefinidas": [
+    {
+      "id": "hmm7-evaluacion",
+      "etiqueta": "Evaluación P(O | λ) — Jornada de 18 señales",
+      "problemaSugerido": "evaluacion-hmm",
+      "observaciones": [
+        "Init",
+        "CalOK",
+        "Flujo",
+        "Lote",
+        "Laser",
+        "Desvio",
+        "CalOK",
+        "Flujo",
+        "Lote",
+        "Laser",
+        "Alarma",
+        "Espera",
+        "Pieza",
+        "CalOK",
+        "Flujo",
+        "Lote",
+        "Laser",
+        "Fin"
+      ]
+    },
+    {
+      "id": "hmm7-decodificacion",
+      "etiqueta": "Viterbi Q* — Traza de 20 señales",
+      "problemaSugerido": "decodificacion-hmm",
+      "observaciones": [
+        "Init",
+        "CalOK",
+        "Flujo",
+        "Flujo",
+        "Laser",
+        "Lote",
+        "Lote",
+        "Laser",
+        "Desvio",
+        "Desvio",
+        "Alarma",
+        "Espera",
+        "Pieza",
+        "Pieza",
+        "CalOK",
+        "Flujo",
+        "Lote",
+        "Laser",
+        "Fin",
+        "Fin"
+      ]
+    },
+    {
+      "id": "hmm7-aprendizaje",
+      "etiqueta": "Baum-Welch (EM) — Turno largo de 24 señales",
+      "problemaSugerido": "aprendizaje-hmm",
+      "observaciones": [
+        "Init",
+        "CalOK",
+        "Flujo",
+        "Lote",
+        "Laser",
+        "Desvio",
+        "CalOK",
+        "Flujo",
+        "Lote",
+        "Laser",
+        "Alarma",
+        "Espera",
+        "Pieza",
+        "CalOK",
+        "Flujo",
+        "Lote",
+        "Desvio",
+        "Alarma",
+        "Espera",
+        "Pieza",
+        "CalOK",
+        "Flujo",
+        "Laser",
+        "Fin"
+      ]
+    }
+  ]
+}

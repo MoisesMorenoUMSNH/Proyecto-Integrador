@@ -1,0 +1,67 @@
+{
+  "tipoModelo": "hmm",
+  "versionEsquema": "1.0",
+  "metadatos": {
+    "id": "hmm-moneda-justa-cargada-2-estados",
+    "titulo": "HMM 4: Moneda Justa y Cargada (2 estados)",
+    "descripcion": "Dos monedas (justa y cargada) con lanzamientos Cara o Cruz.",
+    "autor": "Modelos Probabilistas · FIE-UMSNH",
+    "dominio": "Probabilidad Básica"
+  },
+  "estados": [
+    {
+      "id": "J",
+      "nombre": "Justa",
+      "descripcion": "Moneda equilibrada (50% Cara, 50% Cruz)",
+      "posicion": { "x": 140, "y": 180 }
+    },
+    {
+      "id": "C",
+      "nombre": "Cargada",
+      "descripcion": "Moneda sesgada hacia Cara (80% Cara, 20% Cruz)",
+      "posicion": { "x": 420, "y": 180 }
+    }
+  ],
+  "simbolos": [
+    {
+      "id": "Cara",
+      "nombre": "Cara"
+    },
+    {
+      "id": "Cruz",
+      "nombre": "Cruz"
+    }
+  ],
+  "pi": [0.5, 0.5],
+  "A": [
+    [0.7, 0.3],
+    [0.3, 0.7]
+  ],
+  "B": [
+    [0.5, 0.5],
+    [0.8, 0.2]
+  ],
+  "secuenciasPredefinidas": [
+    {
+      "id": "hmm4-evaluacion",
+      "etiqueta": "Evaluación — [Cara, Cara, Cruz]",
+      "problemaSugerido": "evaluacion-hmm",
+      "observaciones": ["Cara", "Cara", "Cruz"],
+      "verosimilitudEsperada": 0.142835
+    },
+    {
+      "id": "hmm4-decodificacion",
+      "etiqueta": "Viterbi — [Cara, Cara, Cruz]",
+      "problemaSugerido": "decodificacion-hmm",
+      "observaciones": ["Cara", "Cara", "Cruz"],
+      "secuenciaOptimaEsperada": ["C", "C", "J"],
+      "probabilidadViterbiEsperada": 0.0336
+    },
+    {
+      "id": "hmm4-aprendizaje",
+      "etiqueta": "Baum-Welch — 5 lanzamientos",
+      "problemaSugerido": "aprendizaje-hmm",
+      "observaciones": ["Cara", "Cara", "Cara", "Cruz", "Cruz"]
+    }
+  ]
+}

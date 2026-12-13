@@ -1,0 +1,71 @@
+{
+  "tipoModelo": "hmm",
+  "versionEsquema": "1.0",
+  "metadatos": {
+    "id": "hmm-estudio-examen-2-estados",
+    "titulo": "HMM 5: Estudio y Calificaciones (2 estados)",
+    "descripcion": "Estado de preparación del estudiante observado mediante notas.",
+    "autor": "Modelos Probabilistas · FIE-UMSNH",
+    "dominio": "Educación"
+  },
+  "estados": [
+    {
+      "id": "P",
+      "nombre": "Preparado",
+      "descripcion": "Estudió el temario con constancia",
+      "posicion": { "x": 140, "y": 180 }
+    },
+    {
+      "id": "D",
+      "nombre": "Distraído",
+      "descripcion": "Poco estudio reciente",
+      "posicion": { "x": 420, "y": 180 }
+    }
+  ],
+  "simbolos": [
+    {
+      "id": "Alta",
+      "nombre": "Nota alta"
+    },
+    {
+      "id": "Media",
+      "nombre": "Nota media"
+    },
+    {
+      "id": "Baja",
+      "nombre": "Nota baja"
+    }
+  ],
+  "pi": [0.6, 0.4],
+  "A": [
+    [0.8, 0.2],
+    [0.5, 0.5]
+  ],
+  "B": [
+    [0.6, 0.3, 0.1],
+    [0.1, 0.3, 0.6]
+  ],
+  "secuenciasPredefinidas": [
+    {
+      "id": "hmm5-evaluacion",
+      "etiqueta": "Evaluación — [Alta, Media, Baja]",
+      "problemaSugerido": "evaluacion-hmm",
+      "observaciones": ["Alta", "Media", "Baja"],
+      "verosimilitudEsperada": 0.02814
+    },
+    {
+      "id": "hmm5-decodificacion",
+      "etiqueta": "Viterbi — [Alta, Baja, Baja]",
+      "problemaSugerido": "decodificacion-hmm",
+      "observaciones": ["Alta", "Baja", "Baja"],
+      "secuenciaOptimaEsperada": ["P", "D", "D"],
+      "probabilidadViterbiEsperada": 0.01296
+    },
+    {
+      "id": "hmm5-aprendizaje",
+      "etiqueta": "Baum-Welch — 5 evaluaciones",
+      "problemaSugerido": "aprendizaje-hmm",
+      "observaciones": ["Alta", "Alta", "Media", "Baja", "Alta"]
+    }
+  ]
+}

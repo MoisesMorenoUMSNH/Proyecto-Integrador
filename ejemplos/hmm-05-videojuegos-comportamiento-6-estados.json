@@ -1,0 +1,243 @@
+{
+  "tipoModelo": "hmm",
+  "versionEsquema": "1.0",
+  "metadatos": {
+    "id": "hmm-videojuegos-comportamiento-6-estados",
+    "titulo": "HMM 5: Táctica de IA en Partida (6 estados)",
+    "autor": "Modelos Probabilistas · FIE-UMSNH",
+    "dominio": "Videojuegos"
+  },
+  "estados": [
+    {
+      "id": "EXP",
+      "nombre": "Exploración",
+      "posicion": {
+        "x": 416,
+        "y": 80
+      }
+    },
+    {
+      "id": "FAR",
+      "nombre": "Recolección",
+      "posicion": {
+        "x": 707,
+        "y": 248
+      }
+    },
+    {
+      "id": "EMB",
+      "nombre": "Emboscada",
+      "posicion": {
+        "x": 707,
+        "y": 584
+      }
+    },
+    {
+      "id": "CMB",
+      "nombre": "Combate",
+      "posicion": {
+        "x": 416,
+        "y": 752
+      }
+    },
+    {
+      "id": "RET",
+      "nombre": "Retirada",
+      "posicion": {
+        "x": 125,
+        "y": 584
+      }
+    },
+    {
+      "id": "REG",
+      "nombre": "Reagrupación",
+      "posicion": {
+        "x": 125,
+        "y": 248
+      }
+    }
+  ],
+  "simbolos": [
+    {
+      "id": "Mover",
+      "nombre": "Desplazamiento"
+    },
+    {
+      "id": "Loot",
+      "nombre": "Recoger botín"
+    },
+    {
+      "id": "Sigilo",
+      "nombre": "Sigilo"
+    },
+    {
+      "id": "Disparo",
+      "nombre": "Ataque"
+    },
+    {
+      "id": "Escudo",
+      "nombre": "Cobertura"
+    },
+    {
+      "id": "Curar",
+      "nombre": "Curación"
+    }
+  ],
+  "pi": [
+    0.4,
+    0.25,
+    0.15,
+    0.1,
+    0.05,
+    0.05
+  ],
+  "A": [
+    [
+      0.45,
+      0.35,
+      0.2,
+      0,
+      0,
+      0
+    ],
+    [
+      0.25,
+      0.45,
+      0.15,
+      0.15,
+      0,
+      0
+    ],
+    [
+      0.1,
+      0,
+      0.35,
+      0.5,
+      0.05,
+      0
+    ],
+    [
+      0,
+      0,
+      0.1,
+      0.55,
+      0.3,
+      0.05
+    ],
+    [
+      0.05,
+      0,
+      0,
+      0.15,
+      0.35,
+      0.45
+    ],
+    [
+      0.35,
+      0.25,
+      0.2,
+      0,
+      0,
+      0.2
+    ]
+  ],
+  "B": [
+    [
+      0.55,
+      0.25,
+      0.15,
+      0.05,
+      0,
+      0
+    ],
+    [
+      0.25,
+      0.55,
+      0.1,
+      0.05,
+      0.05,
+      0
+    ],
+    [
+      0.1,
+      0.05,
+      0.55,
+      0.25,
+      0.05,
+      0
+    ],
+    [
+      0.05,
+      0,
+      0.1,
+      0.6,
+      0.2,
+      0.05
+    ],
+    [
+      0.3,
+      0,
+      0.1,
+      0.1,
+      0.35,
+      0.15
+    ],
+    [
+      0.15,
+      0.15,
+      0.05,
+      0.05,
+      0.15,
+      0.45
+    ]
+  ],
+  "secuenciasPredefinidas": [
+    {
+      "id": "hmm5-evaluacion",
+      "etiqueta": "Evaluación P(O | λ) — [Mover, Loot, Sigilo, Disparo]",
+      "problemaSugerido": "evaluacion-hmm",
+      "observaciones": [
+        "Mover",
+        "Loot",
+        "Sigilo",
+        "Disparo"
+      ]
+    },
+    {
+      "id": "hmm5-decodificacion",
+      "etiqueta": "Viterbi Q* — Enfrentamiento táctico (8 acciones)",
+      "problemaSugerido": "decodificacion-hmm",
+      "observaciones": [
+        "Mover",
+        "Loot",
+        "Sigilo",
+        "Disparo",
+        "Disparo",
+        "Escudo",
+        "Curar",
+        "Mover"
+      ]
+    },
+    {
+      "id": "hmm5-aprendizaje",
+      "etiqueta": "Baum-Welch (EM) — Partida de 14 acciones",
+      "problemaSugerido": "aprendizaje-hmm",
+      "observaciones": [
+        "Mover",
+        "Loot",
+        "Loot",
+        "Sigilo",
+        "Disparo",
+        "Disparo",
+        "Escudo",
+        "Curar",
+        "Mover",
+        "Loot",
+        "Sigilo",
+        "Disparo",
+        "Escudo",
+        "Curar"
+      ]
+    }
+  ]
+}

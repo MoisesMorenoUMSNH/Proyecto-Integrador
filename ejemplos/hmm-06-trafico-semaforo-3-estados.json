@@ -1,0 +1,79 @@
+{
+  "tipoModelo": "hmm",
+  "versionEsquema": "1.0",
+  "metadatos": {
+    "id": "hmm-trafico-semaforo-3-estados",
+    "titulo": "HMM 6: Tráfico Urbano (3 estados)",
+    "descripcion": "Flujo vehicular oculto inferido por velocidad observada.",
+    "autor": "Modelos Probabilistas · FIE-UMSNH",
+    "dominio": "Tránsito"
+  },
+  "estados": [
+    {
+      "id": "F",
+      "nombre": "Fluido",
+      "descripcion": "Circulación libre en la avenida",
+      "posicion": { "x": 100, "y": 220 }
+    },
+    {
+      "id": "M",
+      "nombre": "Moderado",
+      "descripcion": "Carga media de vehículos",
+      "posicion": { "x": 300, "y": 70 }
+    },
+    {
+      "id": "C",
+      "nombre": "Congestionado",
+      "descripcion": "Tránsito saturado",
+      "posicion": { "x": 500, "y": 220 }
+    }
+  ],
+  "simbolos": [
+    {
+      "id": "Rapido",
+      "nombre": "Rápido"
+    },
+    {
+      "id": "Normal",
+      "nombre": "Normal"
+    },
+    {
+      "id": "Lento",
+      "nombre": "Lento"
+    }
+  ],
+  "pi": [0.5, 0.3, 0.2],
+  "A": [
+    [0.6, 0.3, 0.1],
+    [0.2, 0.5, 0.3],
+    [0.1, 0.3, 0.6]
+  ],
+  "B": [
+    [0.7, 0.2, 0.1],
+    [0.2, 0.6, 0.2],
+    [0.1, 0.2, 0.7]
+  ],
+  "secuenciasPredefinidas": [
+    {
+      "id": "hmm6-evaluacion",
+      "etiqueta": "Evaluación — [Rapido, Normal, Lento]",
+      "problemaSugerido": "evaluacion-hmm",
+      "observaciones": ["Rapido", "Normal", "Lento"],
+      "verosimilitudEsperada": 0.0428
+    },
+    {
+      "id": "hmm6-decodificacion",
+      "etiqueta": "Viterbi — [Rapido, Normal, Lento]",
+      "problemaSugerido": "decodificacion-hmm",
+      "observaciones": ["Rapido", "Normal", "Lento"],
+      "secuenciaOptimaEsperada": ["F", "M", "C"],
+      "probabilidadViterbiEsperada": 0.01323
+    },
+    {
+      "id": "hmm6-aprendizaje",
+      "etiqueta": "Baum-Welch — 5 lecturas",
+      "problemaSugerido": "aprendizaje-hmm",
+      "observaciones": ["Rapido", "Normal", "Lento", "Lento", "Normal"]
+    }
+  ]
+}
