@@ -1,0 +1,107 @@
+{
+  "tipoModelo": "hmm",
+  "versionEsquema": "1.0",
+  "metadatos": {
+    "id": "hmm-mundial-ritmo-partido-4-estados",
+    "titulo": "HMM 3: Ritmo Táctico en Partido del Mundial (4 estados)",
+    "descripcion": "Extiende el dominio deportivo de la Fase 1 modelando las fases tácticas ocultas de una selección durante un partido (Dominio, Transición, Repliegue y Presión) a partir de eventos observables.",
+    "autor": "Modelos Probabilistas · FIE-UMSNH",
+    "dominio": "Deportes"
+  },
+  "estados": [
+    {
+      "id": "D",
+      "nombre": "Dominio Ofensivo",
+      "descripcion": "Control territorial en campo contrario",
+      "posicion": { "x": 120, "y": 110 }
+    },
+    {
+      "id": "T",
+      "nombre": "Transición Rápida",
+      "descripcion": "Contragolpe o ida y vuelta vertical",
+      "posicion": { "x": 420, "y": 110 }
+    },
+    {
+      "id": "R",
+      "nombre": "Repliegue Defensivo",
+      "descripcion": "Bloque bajo protegiendo el área propia",
+      "posicion": { "x": 120, "y": 310 }
+    },
+    {
+      "id": "P",
+      "nombre": "Presión Alta",
+      "descripcion": "Acoso coordinado tras pérdida",
+      "posicion": { "x": 420, "y": 310 }
+    }
+  ],
+  "simbolos": [
+    {
+      "id": "Posesion",
+      "nombre": "Posesión prolongada",
+      "descripcion": "Secuencia larga de pases completados"
+    },
+    {
+      "id": "Tiro",
+      "nombre": "Remate",
+      "descripcion": "Disparo hacia portería rival"
+    },
+    {
+      "id": "Recuperacion",
+      "nombre": "Recuperación",
+      "descripcion": "Robo o intercepción en campo contrario"
+    },
+    {
+      "id": "Despeje",
+      "nombre": "Despeje",
+      "descripcion": "Rechace defensivo bajo presión"
+    }
+  ],
+  "pi": [0.4, 0.25, 0.2, 0.15],
+  "A": [
+    [0.55, 0.2, 0.1, 0.15],
+    [0.35, 0.35, 0.15, 0.15],
+    [0.1, 0.25, 0.5, 0.15],
+    [0.3, 0.25, 0.15, 0.3]
+  ],
+  "B": [
+    [0.5, 0.35, 0.1, 0.05],
+    [0.25, 0.45, 0.2, 0.1],
+    [0.1, 0.05, 0.25, 0.6],
+    [0.2, 0.2, 0.45, 0.15]
+  ],
+  "secuenciasPredefinidas": [
+    {
+      "id": "hmm3-evaluacion",
+      "etiqueta": "Evaluación P(O | λ) — [Posesion, Tiro, Despeje, Recuperacion]",
+      "descripcion": "Evalúa la probabilidad exacta de la secuencia táctica de 4 tramos.",
+      "problemaSugerido": "evaluacion-hmm",
+      "observaciones": ["Posesion", "Tiro", "Despeje", "Recuperacion"],
+      "verosimilitudEsperada": 0.0034414048828125
+    },
+    {
+      "id": "hmm3-decodificacion",
+      "etiqueta": "Viterbi Q* — [Posesion, Tiro, Despeje, Recuperacion]",
+      "descripcion": "Decodifica la secuencia táctica más probable D → D → R → R.",
+      "problemaSugerido": "decodificacion-hmm",
+      "observaciones": ["Posesion", "Tiro", "Despeje", "Recuperacion"],
+      "secuenciaOptimaEsperada": ["D", "D", "R", "R"],
+      "probabilidadViterbiEsperada": 0.00028875
+    },
+    {
+      "id": "hmm3-aprendizaje",
+      "etiqueta": "Baum-Welch (EM) — Secuencia táctica de 8 tramos",
+      "descripcion": "Reestima las dinámicas tácticas a partir de 8 eventos del partido.",
+      "problemaSugerido": "aprendizaje-hmm",
+      "observaciones": [
+        "Posesion",
+        "Tiro",
+        "Despeje",
+        "Recuperacion",
+        "Posesion",
+        "Tiro",
+        "Posesion",
+        "Recuperacion"
+      ]
+    }
+  ]
+}

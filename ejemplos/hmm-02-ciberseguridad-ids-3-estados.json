@@ -1,0 +1,94 @@
+{
+  "tipoModelo": "hmm",
+  "versionEsquema": "1.0",
+  "metadatos": {
+    "id": "hmm-ciberseguridad-ids-3-estados",
+    "titulo": "HMM 2: Monitoreo IDS de Red Corporativa (3 estados)",
+    "descripcion": "Modela la evolución oculta de un servidor corporativo entre operación Normal, Sospechosa y Comprometida a partir de telemetría observada por un sistema IDS.",
+    "autor": "Modelos Probabilistas · FIE-UMSNH",
+    "dominio": "Ciberseguridad"
+  },
+  "estados": [
+    {
+      "id": "N",
+      "nombre": "Normal",
+      "descripcion": "Host operando sin intrusión activa",
+      "posicion": { "x": 100, "y": 220 }
+    },
+    {
+      "id": "S",
+      "nombre": "Sospechoso",
+      "descripcion": "Reconocimiento o intentos de acceso anómalos",
+      "posicion": { "x": 300, "y": 70 }
+    },
+    {
+      "id": "C",
+      "nombre": "Comprometido",
+      "descripcion": "Explotación exitosa o persistencia del atacante",
+      "posicion": { "x": 500, "y": 220 }
+    }
+  ],
+  "simbolos": [
+    {
+      "id": "Normal",
+      "nombre": "Tráfico normal",
+      "descripcion": "Paquetes dentro del perfil base"
+    },
+    {
+      "id": "Anomalo",
+      "nombre": "Tráfico anómalo",
+      "descripcion": "Escaneo de puertos o picos inusuales"
+    },
+    {
+      "id": "Critico",
+      "nombre": "Alerta crítica",
+      "descripcion": "Firma de exfiltración o ejecución remota"
+    }
+  ],
+  "pi": [0.7, 0.25, 0.05],
+  "A": [
+    [0.75, 0.2, 0.05],
+    [0.25, 0.5, 0.25],
+    [0.05, 0.25, 0.7]
+  ],
+  "B": [
+    [0.8, 0.15, 0.05],
+    [0.2, 0.55, 0.25],
+    [0.05, 0.25, 0.7]
+  ],
+  "secuenciasPredefinidas": [
+    {
+      "id": "hmm2-evaluacion",
+      "etiqueta": "Evaluación P(O | λ) — Escalada [Normal, Anomalo, Critico]",
+      "descripcion": "Verosimilitud exacta de observar la escalada de alertas.",
+      "problemaSugerido": "evaluacion-hmm",
+      "observaciones": ["Normal", "Anomalo", "Critico"],
+      "verosimilitudEsperada": 0.03746596875
+    },
+    {
+      "id": "hmm2-decodificacion",
+      "etiqueta": "Viterbi Q* — Escalada [Normal, Anomalo, Critico]",
+      "descripcion": "Trayectoria oculta óptima N → S → C aunque δ_2(N) > δ_2(S).",
+      "problemaSugerido": "decodificacion-hmm",
+      "observaciones": ["Normal", "Anomalo", "Critico"],
+      "secuenciaOptimaEsperada": ["N", "S", "C"],
+      "probabilidadViterbiEsperada": 0.01078
+    },
+    {
+      "id": "hmm2-aprendizaje",
+      "etiqueta": "Baum-Welch (EM) — Bitácora de 8 ventanas",
+      "descripcion": "Ajuste de probabilidades de transición y emisión con bitácora IDS.",
+      "problemaSugerido": "aprendizaje-hmm",
+      "observaciones": [
+        "Normal",
+        "Normal",
+        "Anomalo",
+        "Anomalo",
+        "Critico",
+        "Critico",
+        "Anomalo",
+        "Normal"
+      ]
+    }
+  ]
+}

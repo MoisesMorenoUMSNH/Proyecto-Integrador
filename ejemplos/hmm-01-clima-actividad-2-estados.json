@@ -1,0 +1,86 @@
+{
+  "tipoModelo": "hmm",
+  "versionEsquema": "1.0",
+  "metadatos": {
+    "id": "hmm-clima-actividad-2-estados",
+    "titulo": "HMM 1: Clima y Actividades Diarias (2 estados)",
+    "descripcion": "Modelo clásico de 2 estados ocultos (Soleado y Lluvioso) con 3 observaciones diarias para verificar manualmente los algoritmos Forward, Backward, Viterbi y Baum-Welch.",
+    "autor": "Modelos Probabilistas · FIE-UMSNH",
+    "dominio": "Ejemplo Clásico"
+  },
+  "estados": [
+    {
+      "id": "S",
+      "nombre": "Soleado",
+      "descripcion": "Día despejado con clima soleado",
+      "posicion": { "x": 140, "y": 180 }
+    },
+    {
+      "id": "L",
+      "nombre": "Lluvioso",
+      "descripcion": "Día nublado con lluvia",
+      "posicion": { "x": 420, "y": 180 }
+    }
+  ],
+  "simbolos": [
+    {
+      "id": "Pasear",
+      "nombre": "Pasear",
+      "descripcion": "Salir a caminar al parque"
+    },
+    {
+      "id": "Comprar",
+      "nombre": "Comprar",
+      "descripcion": "Ir de compras al mercado"
+    },
+    {
+      "id": "Limpiar",
+      "nombre": "Limpiar",
+      "descripcion": "Realizar limpieza en casa"
+    }
+  ],
+  "pi": [0.6, 0.4],
+  "A": [
+    [0.7, 0.3],
+    [0.4, 0.6]
+  ],
+  "B": [
+    [0.6, 0.3, 0.1],
+    [0.1, 0.4, 0.5]
+  ],
+  "secuenciasPredefinidas": [
+    {
+      "id": "hmm1-evaluacion",
+      "etiqueta": "Evaluación P(O | λ) — [Pasear, Comprar, Limpiar]",
+      "descripcion": "Verifica P(O | λ) = 0.03564 con Forward y Backward.",
+      "problemaSugerido": "evaluacion-hmm",
+      "observaciones": ["Pasear", "Comprar", "Limpiar"],
+      "verosimilitudEsperada": 0.03564
+    },
+    {
+      "id": "hmm1-decodificacion",
+      "etiqueta": "Viterbi Q* — [Pasear, Comprar, Limpiar]",
+      "descripcion": "Secuencia óptima global S → L → L con P* = 0.01296.",
+      "problemaSugerido": "decodificacion-hmm",
+      "observaciones": ["Pasear", "Comprar", "Limpiar"],
+      "secuenciaOptimaEsperada": ["S", "L", "L"],
+      "probabilidadViterbiEsperada": 0.01296
+    },
+    {
+      "id": "hmm1-aprendizaje",
+      "etiqueta": "Baum-Welch (EM) — Secuencia de 8 días",
+      "descripcion": "Reestima (A, B, π) maximizando la verosimilitud de 8 observaciones diarias.",
+      "problemaSugerido": "aprendizaje-hmm",
+      "observaciones": [
+        "Pasear",
+        "Pasear",
+        "Comprar",
+        "Limpiar",
+        "Limpiar",
+        "Comprar",
+        "Pasear",
+        "Pasear"
+      ]
+    }
+  ]
+}
