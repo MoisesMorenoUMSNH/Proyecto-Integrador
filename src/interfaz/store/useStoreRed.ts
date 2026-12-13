@@ -12,7 +12,6 @@ import {
   podarNodosIrrelevantes,
   puedeAgregarArista,
   redimensionarCptNodo,
-  renombrarNodoEnRed,
   validarRedBayesiana,
   type AsignacionVariables,
   type EstrategiaEliminacion,
@@ -27,32 +26,19 @@ import {
 import {
   calcularAutoDiseno,
   type CoordenadaLienzo,
-  type OrientacionDiseno,
 } from '../autoDiseno';
-import {
-  CATALOGO_EJEMPLOS,
-  type ElementoGaleriaEjemplo,
-} from '../catalogoEjemplos';
+import { CATALOGO_EJEMPLOS } from '../catalogoEjemplos';
 
-export {
-  CATALOGO_EJEMPLOS,
-  type ElementoGaleriaEjemplo,
-  type CoordenadaLienzo,
-  type OrientacionDiseno,
-};
-
-export interface NotificacionLienzo {
+interface NotificacionLienzo {
   readonly tipo: 'error' | 'info' | 'exito';
   readonly mensaje: string;
   readonly rutaCiclo?: readonly IdNodo[];
 }
 
-export interface ResultadoAccionEdicion {
+interface ResultadoAccionEdicion {
   readonly exito: boolean;
   readonly mensaje?: string;
 }
-
-const REGEX_ID_VALIDO = /^[A-Za-z][A-Za-z0-9_]*$/;
 
 function sincronizarOrdenManual(
   red: RedBayesiana,
@@ -90,7 +76,6 @@ function prepararEstadoDesdeRed(
   | 'ordenManual'
   | 'idConsultaPredefinidaSeleccionada'
   | 'trazaActiva'
-  | 'erroresConsulta'
 > {
   const problemasValidacion = validarRedBayesiana(red);
   const primeraPredefinida = red.consultasPredefinidas?.[0];
@@ -125,7 +110,6 @@ function prepararEstadoDesdeRed(
   );
 
   let trazaActiva: TrazaEliminacionVariables | null = null;
-  let erroresConsulta: readonly ProblemaValidacion[] = [];
 
   if (problemasValidacion.length === 0 && variablesConsulta.length > 0) {
     const ejecucion = ejecutarEliminacionVariables(red, {
@@ -136,8 +120,6 @@ function prepararEstadoDesdeRed(
     });
     if (ejecucion.exito) {
       trazaActiva = ejecucion.traza;
-    } else {
-      erroresConsulta = ejecucion.errores;
     }
   }
 
@@ -153,15 +135,13 @@ function prepararEstadoDesdeRed(
     ordenManual,
     idConsultaPredefinidaSeleccionada,
     trazaActiva,
-    erroresConsulta,
   };
 }
 
-export interface EstadoStoreRed {
+interface EstadoStoreRed {
   readonly red: RedBayesiana;
   readonly idEjemploActivo: string | null;
   readonly problemasValidacion: readonly ProblemaValidacion[];
-  readonly erroresImportacion: readonly ProblemaValidacion[];
   readonly notificacionLienzo: NotificacionLienzo | null;
   readonly idNodoSeleccionado: IdNodo | null;
   readonly idNodoMantaResaltada: IdNodo | null;
@@ -173,39 +153,24 @@ export interface EstadoStoreRed {
   readonly idConsultaPredefinidaSeleccionada: string;
 
   readonly trazaActiva: TrazaEliminacionVariables | null;
-  readonly erroresConsulta: readonly ProblemaValidacion[];
 
   readonly mostrarVistaReporte: boolean;
-  readonly visorPasosAmpliado: boolean;
-  readonly orientacionDisenoActual: OrientacionDiseno;
   readonly contadorAjusteVista: number;
 
-  // Acciones de persistencia y barra superior
   crearNuevaRed: () => void;
   cargarEjemploGaleria: (idEjemplo: string) => void;
   importarTextoJson: (textoJson: string, nombreArchivo?: string) => boolean;
-  limpiarErroresImportacion: () => void;
   establecerNotificacionLienzo: (notificacion: NotificacionLienzo | null) => void;
-  actualizarMetadatosRed: (cambios: {
-    readonly titulo?: string;
-    readonly descripcion?: string;
-    readonly dominio?: string;
-    readonly autor?: string;
-  }) => void;
-  autoOrganizarDiseno: (orientacion?: OrientacionDiseno) => void;
+  autoOrganizarDiseno: () => void;
 
-  // Acciones de selección y Manta de Markov
   seleccionarNodo: (idNodo: IdNodo | null) => void;
   alternarResaltadoMantaMarkov: (idNodo: IdNodo | null) => void;
 
-  // Acciones sobre nodos, aristas y CPTs
   agregarNodo: (posicion?: CoordenadaLienzo) => IdNodo | null;
   eliminarNodo: (idNodo: IdNodo) => void;
   actualizarPosicionNodo: (idNodo: IdNodo, posicion: CoordenadaLienzo) => void;
   conectarArista: (idOrigen: IdNodo, idDestino: IdNodo) => boolean;
-  eliminarArista: (idOrigen: IdNodo, idDestino: IdNodo) => void;
   alternarPadreNodo: (idNodoHijo: IdNodo, idPadre: IdNodo) => boolean;
-  renombrarIdNodo: (idActual: IdNodo, nuevoIdCrudo: string) => ResultadoAccionEdicion;
   actualizarDatosNodo: (
     idNodo: IdNodo,
     cambios: { readonly nombre?: string; readonly descripcion?: string },
@@ -223,25 +188,17 @@ export interface EstadoStoreRed {
     autocompletarBinario?: boolean,
   ) => void;
   normalizarFilaCpt: (idNodo: IdNodo, indiceFila: number) => void;
-  restablecerCptUniformeNodo: (idNodo: IdNodo) => void;
 
-  // Acciones de consulta e inferencia
   establecerRolVariableConsulta: (
     idNodo: IdNodo,
     rol: 'oculta' | 'consulta' | 'evidencia',
     valorEvidencia?: ValorEstado,
   ) => void;
-  actualizarValorEvidencia: (idNodo: IdNodo, valor: ValorEstado) => void;
   limpiarConsultaYEvidencia: () => void;
-  seleccionarConsultaPredefinida: (idConsulta: string) => void;
   cargarConsultaPredefinida: (idConsulta?: string) => void;
   establecerEstrategiaEliminacion: (estrategia: EstrategiaEliminacion) => void;
-  moverVariableOrdenManual: (idVariable: IdNodo, direccion: 'subir' | 'bajar') => void;
   ejecutarInferenciaActual: () => boolean;
-
-  // Acciones de visualización y reporte
   establecerMostrarVistaReporte: (mostrar: boolean) => void;
-  alternarVisorPasosAmpliado: () => void;
 }
 
 const ejemploInicial = CATALOGO_EJEMPLOS[0]!;
@@ -252,11 +209,8 @@ const estadoInicialDerivado = prepararEstadoDesdeRed(
 
 export const useStoreRed = create<EstadoStoreRed>((set, get) => ({
   ...estadoInicialDerivado,
-  erroresImportacion: [],
   notificacionLienzo: null,
   mostrarVistaReporte: false,
-  visorPasosAmpliado: false,
-  orientacionDisenoActual: 'TB',
   contadorAjusteVista: 1,
 
   crearNuevaRed: () => {
@@ -265,8 +219,6 @@ export const useStoreRed = create<EstadoStoreRed>((set, get) => ({
       metadatos: {
         id: 'nueva-red-bayesiana',
         titulo: 'Nueva Red Bayesiana',
-        descripcion:
-          'Agregue entre 3 y 10 nodos en el lienzo, defina sus relaciones dirigidas y complete sus CPTs.',
         dominio: 'Personalizado',
       },
       nodos: [],
@@ -276,11 +228,9 @@ export const useStoreRed = create<EstadoStoreRed>((set, get) => ({
       red: redVacia,
       idEjemploActivo: null,
       problemasValidacion: validarRedBayesiana(redVacia),
-      erroresImportacion: [],
       notificacionLienzo: {
         tipo: 'info',
-        mensaje:
-          'Lienzo limpio iniciado. Agregue al menos 3 nodos para construir un modelo válido.',
+        mensaje: 'Nueva red lista. Agrega entre 3 y 10 nodos.',
       },
       idNodoSeleccionado: null,
       idNodoMantaResaltada: null,
@@ -290,7 +240,6 @@ export const useStoreRed = create<EstadoStoreRed>((set, get) => ({
       ordenManual: [],
       idConsultaPredefinidaSeleccionada: '',
       trazaActiva: null,
-      erroresConsulta: [],
       mostrarVistaReporte: false,
       contadorAjusteVista: estado.contadorAjusteVista + 1,
     }));
@@ -303,10 +252,9 @@ export const useStoreRed = create<EstadoStoreRed>((set, get) => ({
     const derivado = prepararEstadoDesdeRed(encontrado.red, encontrado.id);
     set((estado) => ({
       ...derivado,
-      erroresImportacion: [],
       notificacionLienzo: {
         tipo: 'exito',
-        mensaje: `Red cargada: ${encontrado.red.metadatos.titulo}`,
+        mensaje: `Cargada: ${encontrado.red.metadatos.titulo}`,
       },
       mostrarVistaReporte: false,
       contadorAjusteVista: estado.contadorAjusteVista + 1,
@@ -317,10 +265,9 @@ export const useStoreRed = create<EstadoStoreRed>((set, get) => ({
     const parseado = parsearRedJson(textoJson);
     if (!parseado.exito) {
       set({
-        erroresImportacion: parseado.errores,
         notificacionLienzo: {
           tipo: 'error',
-          mensaje: `No se pudo importar${nombreArchivo ? ` "${nombreArchivo}"` : ' el archivo JSON'}: se detectaron ${parseado.errores.length} error(es) de validación.`,
+          mensaje: `Error al importar${nombreArchivo ? ` "${nombreArchivo}"` : ''}: ${parseado.errores[0]?.mensaje ?? 'JSON inválido'}.`,
         },
       });
       return false;
@@ -329,10 +276,9 @@ export const useStoreRed = create<EstadoStoreRed>((set, get) => ({
     const derivado = prepararEstadoDesdeRed(parseado.valor, null);
     set((estado) => ({
       ...derivado,
-      erroresImportacion: [],
       notificacionLienzo: {
         tipo: 'exito',
-        mensaje: `Archivo importado correctamente: ${parseado.valor.metadatos.titulo}`,
+        mensaje: `Importado: ${parseado.valor.metadatos.titulo}`,
       },
       mostrarVistaReporte: false,
       contadorAjusteVista: estado.contadorAjusteVista + 1,
@@ -340,57 +286,15 @@ export const useStoreRed = create<EstadoStoreRed>((set, get) => ({
     return true;
   },
 
-  limpiarErroresImportacion: () => {
-    set({ erroresImportacion: [] });
-  },
-
   establecerNotificacionLienzo: (notificacion) => {
     set({ notificacionLienzo: notificacion });
   },
 
-  actualizarMetadatosRed: (cambios) => {
-    set((estado) => {
-      const metaActual = estado.red.metadatos;
-      const nuevoTitulo =
-        cambios.titulo !== undefined ? cambios.titulo : metaActual.titulo;
-      const nuevaDesc =
-        cambios.descripcion !== undefined
-          ? cambios.descripcion
-          : metaActual.descripcion;
-      const nuevoDominio =
-        cambios.dominio !== undefined ? cambios.dominio : metaActual.dominio;
-      const nuevoAutor =
-        cambios.autor !== undefined ? cambios.autor : metaActual.autor;
-
-      const nuevaRed: RedBayesiana = {
-        ...estado.red,
-        metadatos: {
-          id: metaActual.id,
-          titulo: nuevoTitulo,
-          ...(nuevaDesc !== undefined && nuevaDesc.trim().length > 0
-            ? { descripcion: nuevaDesc }
-            : {}),
-          ...(nuevoDominio !== undefined && nuevoDominio.trim().length > 0
-            ? { dominio: nuevoDominio }
-            : {}),
-          ...(nuevoAutor !== undefined && nuevoAutor.trim().length > 0
-            ? { autor: nuevoAutor }
-            : {}),
-        },
-      };
-      return { red: nuevaRed, idEjemploActivo: null };
-    });
-  },
-
-  autoOrganizarDiseno: (orientacion) => {
+  autoOrganizarDiseno: () => {
     const estadoActual = get();
-    const orientacionFinal = orientacion ?? estadoActual.orientacionDisenoActual;
     if (estadoActual.red.nodos.length === 0) return;
 
-    const nuevasPosiciones = calcularAutoDiseno(
-      estadoActual.red.nodos,
-      orientacionFinal,
-    );
+    const nuevasPosiciones = calcularAutoDiseno(estadoActual.red.nodos);
     const nuevaRed: RedBayesiana = {
       ...estadoActual.red,
       nodos: estadoActual.red.nodos.map((nodo) => ({
@@ -401,12 +305,7 @@ export const useStoreRed = create<EstadoStoreRed>((set, get) => ({
 
     set((previo) => ({
       red: nuevaRed,
-      orientacionDisenoActual: orientacionFinal,
       contadorAjusteVista: previo.contadorAjusteVista + 1,
-      notificacionLienzo: {
-        tipo: 'info',
-        mensaje: `Disposición automática aplicada (${orientacionFinal === 'TB' ? 'Vertical: Arriba → Abajo' : 'Horizontal: Izquierda → Derecha'}).`,
-      },
     }));
   },
 
@@ -427,7 +326,7 @@ export const useStoreRed = create<EstadoStoreRed>((set, get) => ({
       set({
         notificacionLienzo: {
           tipo: 'error',
-          mensaje: `Límite máximo alcanzado: la red no puede superar ${MAX_NODOS_RED} nodos.`,
+          mensaje: `Máximo permitido: ${MAX_NODOS_RED} nodos.`,
         },
       });
       return null;
@@ -481,10 +380,6 @@ export const useStoreRed = create<EstadoStoreRed>((set, get) => ({
       variablesConsulta: siguientesConsultas,
       ordenManual: nuevoOrdenManual,
       trazaActiva: null,
-      notificacionLienzo: {
-        tipo: 'exito',
-        mensaje: `Nodo "${nuevoId}" agregado (${nuevaRed.nodos.length}/${MAX_NODOS_RED} nodos).`,
-      },
     });
 
     return nuevoId;
@@ -541,10 +436,6 @@ export const useStoreRed = create<EstadoStoreRed>((set, get) => ({
       evidencia: nuevaEvidencia,
       ordenManual: nuevoOrdenManual,
       trazaActiva: null,
-      notificacionLienzo: {
-        tipo: 'info',
-        mensaje: `Nodo "${idNodo}" eliminado de la red.`,
-      },
     });
   },
 
@@ -614,17 +505,24 @@ export const useStoreRed = create<EstadoStoreRed>((set, get) => ({
       trazaActiva: null,
       notificacionLienzo: {
         tipo: 'exito',
-        mensaje: `Relación dirigida ${idOrigen} → ${idDestino} agregada. CPT de "${idDestino}" actualizada.`,
+        mensaje: `Arista ${idOrigen} → ${idDestino} agregada.`,
       },
     });
     return true;
   },
 
-  eliminarArista: (idOrigen, idDestino) => {
+  alternarPadreNodo: (idNodoHijo, idPadre) => {
     const estado = get();
+    const nodoHijo = estado.red.nodos.find((n) => n.id === idNodoHijo);
+    if (!nodoHijo) return false;
+
+    if (!nodoHijo.padres.includes(idPadre)) {
+      return estado.conectarArista(idPadre, idNodoHijo);
+    }
+
     const nodosActualizados = estado.red.nodos.map((nodo) => {
-      if (nodo.id !== idDestino || !nodo.padres.includes(idOrigen)) return nodo;
-      const nuevosPadres = nodo.padres.filter((p) => p !== idOrigen);
+      if (nodo.id !== idNodoHijo) return nodo;
+      const nuevosPadres = nodo.padres.filter((p) => p !== idPadre);
       const dominiosPadres = obtenerDominiosPadres(estado.red.nodos, nuevosPadres);
       return {
         ...nodo,
@@ -638,91 +536,19 @@ export const useStoreRed = create<EstadoStoreRed>((set, get) => ({
       nodos: nodosActualizados,
     };
 
-    const nuevoOrdenManual = sincronizarOrdenManual(
-      nuevaRed,
-      estado.variablesConsulta,
-      estado.evidencia,
-      estado.ordenManual,
-    );
-
     set({
       red: nuevaRed,
       idEjemploActivo: null,
       problemasValidacion: validarRedBayesiana(nuevaRed),
-      ordenManual: nuevoOrdenManual,
-      trazaActiva: null,
-      notificacionLienzo: {
-        tipo: 'info',
-        mensaje: `Relación dirigida ${idOrigen} → ${idDestino} eliminada.`,
-      },
-    });
-  },
-
-  alternarPadreNodo: (idNodoHijo, idPadre) => {
-    const estado = get();
-    const nodoHijo = estado.red.nodos.find((n) => n.id === idNodoHijo);
-    if (!nodoHijo) return false;
-
-    if (nodoHijo.padres.includes(idPadre)) {
-      estado.eliminarArista(idPadre, idNodoHijo);
-      return true;
-    }
-    return estado.conectarArista(idPadre, idNodoHijo);
-  },
-
-  renombrarIdNodo: (idActual, nuevoIdCrudo) => {
-    const nuevoId = nuevoIdCrudo.trim();
-    if (nuevoId === idActual) {
-      return { exito: true };
-    }
-    if (!REGEX_ID_VALIDO.test(nuevoId)) {
-      return {
-        exito: false,
-        mensaje:
-          'El ID debe iniciar con una letra y contener únicamente letras, números o guion bajo (sin espacios).',
-      };
-    }
-
-    const estado = get();
-    if (estado.red.nodos.some((n) => n.id === nuevoId)) {
-      return {
-        exito: false,
-        mensaje: `Ya existe un nodo con el identificador "${nuevoId}".`,
-      };
-    }
-
-    const nuevaRed = renombrarNodoEnRed(estado.red, idActual, nuevoId);
-
-    const nuevasConsultas = estado.variablesConsulta.map((q) =>
-      q === idActual ? nuevoId : q,
-    );
-    const nuevaEvidencia: Record<IdNodo, ValorEstado> = {};
-    for (const [clave, valor] of Object.entries(estado.evidencia)) {
-      nuevaEvidencia[clave === idActual ? nuevoId : clave] = valor;
-    }
-    const nuevoOrdenManual = estado.ordenManual.map((v) =>
-      v === idActual ? nuevoId : v,
-    );
-
-    set({
-      red: nuevaRed,
-      idEjemploActivo: null,
-      problemasValidacion: validarRedBayesiana(nuevaRed),
-      idNodoSeleccionado:
-        estado.idNodoSeleccionado === idActual
-          ? nuevoId
-          : estado.idNodoSeleccionado,
-      idNodoMantaResaltada:
-        estado.idNodoMantaResaltada === idActual
-          ? nuevoId
-          : estado.idNodoMantaResaltada,
-      variablesConsulta: nuevasConsultas,
-      evidencia: nuevaEvidencia,
-      ordenManual: nuevoOrdenManual,
+      ordenManual: sincronizarOrdenManual(
+        nuevaRed,
+        estado.variablesConsulta,
+        estado.evidencia,
+        estado.ordenManual,
+      ),
       trazaActiva: null,
     });
-
-    return { exito: true };
+    return true;
   },
 
   actualizarDatosNodo: (idNodo, cambios) => {
@@ -775,14 +601,17 @@ export const useStoreRed = create<EstadoStoreRed>((set, get) => ({
     if (unicos.length < 2 || unicos.length !== limpios.length) {
       return {
         exito: false,
-        mensaje: 'Cada variable debe tener al menos 2 estados únicos y no vacíos.',
+        mensaje: 'Cada variable requiere al menos 2 estados únicos.',
       };
     }
 
     const estado = get();
     const nodosActualizados: NodoBayes[] = estado.red.nodos.map((nodo) => {
       if (nodo.id === idNodo) {
-        const dominiosPadresPropios = obtenerDominiosPadres(estado.red.nodos, nodo.padres);
+        const dominiosPadresPropios = obtenerDominiosPadres(
+          estado.red.nodos,
+          nodo.padres,
+        );
         const nuevaCpt = redimensionarCptNodo(
           nodo,
           unicos,
@@ -874,7 +703,6 @@ export const useStoreRed = create<EstadoStoreRed>((set, get) => ({
         [estadoEditado]: nuevoValor,
       };
 
-      // Autocompletado binario exacto 1 - p cuando se edita el primer estado
       if (
         autocompletarBinario &&
         nodo.estados.length === 2 &&
@@ -924,22 +752,6 @@ export const useStoreRed = create<EstadoStoreRed>((set, get) => ({
     });
   },
 
-  restablecerCptUniformeNodo: (idNodo) => {
-    const estado = get();
-    const nodo = estado.red.nodos.find((n) => n.id === idNodo);
-    if (!nodo) return;
-
-    const dominiosPadres = obtenerDominiosPadres(estado.red.nodos, nodo.padres);
-    const cptUniforme = crearCptUniforme(nodo.estados, nodo.padres, dominiosPadres);
-    const nuevaRed = actualizarCptNodo(estado.red, idNodo, cptUniforme);
-    set({
-      red: nuevaRed,
-      idEjemploActivo: null,
-      problemasValidacion: validarRedBayesiana(nuevaRed),
-      trazaActiva: null,
-    });
-  },
-
   establecerRolVariableConsulta: (idNodo, rol, valorEvidencia) => {
     const estado = get();
     const nodo = estado.red.nodos.find((n) => n.id === idNodo);
@@ -978,25 +790,6 @@ export const useStoreRed = create<EstadoStoreRed>((set, get) => ({
       ordenManual: nuevoOrdenManual,
       idConsultaPredefinidaSeleccionada: '',
       trazaActiva: null,
-      erroresConsulta: [],
-    });
-  },
-
-  actualizarValorEvidencia: (idNodo, valor) => {
-    const estado = get();
-    const nodo = estado.red.nodos.find((n) => n.id === idNodo);
-    if (!nodo || !nodo.estados.includes(valor)) return;
-
-    const nuevaEvidencia: Record<IdNodo, ValorEstado> = {
-      ...estado.evidencia,
-      [idNodo]: valor,
-    };
-
-    set({
-      evidencia: nuevaEvidencia,
-      idConsultaPredefinidaSeleccionada: '',
-      trazaActiva: null,
-      erroresConsulta: [],
     });
   },
 
@@ -1007,12 +800,7 @@ export const useStoreRed = create<EstadoStoreRed>((set, get) => ({
       ordenManual: [],
       idConsultaPredefinidaSeleccionada: '',
       trazaActiva: null,
-      erroresConsulta: [],
     });
-  },
-
-  seleccionarConsultaPredefinida: (idConsulta) => {
-    set({ idConsultaPredefinidaSeleccionada: idConsulta });
   },
 
   cargarConsultaPredefinida: (idConsulta) => {
@@ -1038,7 +826,6 @@ export const useStoreRed = create<EstadoStoreRed>((set, get) => ({
     );
 
     let trazaActiva: TrazaEliminacionVariables | null = null;
-    let erroresConsulta: readonly ProblemaValidacion[] = [];
 
     if (estado.problemasValidacion.length === 0) {
       const resultado = ejecutarEliminacionVariables(estado.red, {
@@ -1049,8 +836,6 @@ export const useStoreRed = create<EstadoStoreRed>((set, get) => ({
       });
       if (resultado.exito) {
         trazaActiva = resultado.traza;
-      } else {
-        erroresConsulta = resultado.errores;
       }
     }
 
@@ -1061,11 +846,6 @@ export const useStoreRed = create<EstadoStoreRed>((set, get) => ({
       estrategiaEliminacion: estrategia,
       ordenManual,
       trazaActiva,
-      erroresConsulta,
-      notificacionLienzo: {
-        tipo: 'info',
-        mensaje: `Consulta de prueba cargada: ${consulta.etiqueta}`,
-      },
     });
   },
 
@@ -1079,7 +859,6 @@ export const useStoreRed = create<EstadoStoreRed>((set, get) => ({
     );
 
     let nuevaTraza = estado.trazaActiva;
-    let erroresConsulta = estado.erroresConsulta;
 
     if (
       estado.trazaActiva !== null &&
@@ -1094,9 +873,6 @@ export const useStoreRed = create<EstadoStoreRed>((set, get) => ({
       });
       if (resultado.exito) {
         nuevaTraza = resultado.traza;
-        erroresConsulta = [];
-      } else {
-        erroresConsulta = resultado.errores;
       }
     }
 
@@ -1104,56 +880,6 @@ export const useStoreRed = create<EstadoStoreRed>((set, get) => ({
       estrategiaEliminacion: estrategia,
       ordenManual,
       trazaActiva: nuevaTraza,
-      erroresConsulta,
-    });
-  },
-
-  moverVariableOrdenManual: (idVariable, direccion) => {
-    const estado = get();
-    const actual = sincronizarOrdenManual(
-      estado.red,
-      estado.variablesConsulta,
-      estado.evidencia,
-      estado.ordenManual,
-    );
-    const indice = actual.indexOf(idVariable);
-    if (indice === -1) return;
-
-    const destino = direccion === 'subir' ? indice - 1 : indice + 1;
-    if (destino < 0 || destino >= actual.length) return;
-
-    const reordenado = [...actual];
-    const temporal = reordenado[destino]!;
-    reordenado[destino] = reordenado[indice]!;
-    reordenado[indice] = temporal;
-
-    let nuevaTraza = estado.trazaActiva;
-    let erroresConsulta = estado.erroresConsulta;
-
-    if (
-      estado.trazaActiva !== null &&
-      estado.problemasValidacion.length === 0 &&
-      estado.variablesConsulta.length > 0
-    ) {
-      const resultado = ejecutarEliminacionVariables(estado.red, {
-        variablesConsulta: estado.variablesConsulta,
-        evidencia: estado.evidencia,
-        estrategia: 'manual',
-        ordenManual: reordenado,
-      });
-      if (resultado.exito) {
-        nuevaTraza = resultado.traza;
-        erroresConsulta = [];
-      } else {
-        erroresConsulta = resultado.errores;
-      }
-    }
-
-    set({
-      estrategiaEliminacion: 'manual',
-      ordenManual: reordenado,
-      trazaActiva: nuevaTraza,
-      erroresConsulta,
     });
   },
 
@@ -1177,7 +903,6 @@ export const useStoreRed = create<EstadoStoreRed>((set, get) => ({
     if (!resultado.exito) {
       set({
         trazaActiva: null,
-        erroresConsulta: resultado.errores,
         ordenManual,
       });
       return false;
@@ -1185,7 +910,6 @@ export const useStoreRed = create<EstadoStoreRed>((set, get) => ({
 
     set({
       trazaActiva: resultado.traza,
-      erroresConsulta: [],
       ordenManual,
     });
     return true;
@@ -1193,9 +917,5 @@ export const useStoreRed = create<EstadoStoreRed>((set, get) => ({
 
   establecerMostrarVistaReporte: (mostrar) => {
     set({ mostrarVistaReporte: mostrar });
-  },
-
-  alternarVisorPasosAmpliado: () => {
-    set((estado) => ({ visorPasosAmpliado: !estado.visorPasosAmpliado }));
   },
 }));
