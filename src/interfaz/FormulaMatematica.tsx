@@ -1,7 +1,7 @@
 import katex from 'katex';
 import { useMemo } from 'react';
 
-export interface PropiedadesFormulaMatematica {
+interface PropiedadesFormulaMatematica {
   readonly latex: string;
   readonly display?: boolean;
   readonly className?: string;

@@ -14,12 +14,6 @@ import {
   type NodeTypes,
   type OnNodeDrag,
 } from '@xyflow/react';
-import {
-  AlertTriangle,
-  CheckCircle2,
-  Info,
-  X,
-} from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   calcularMantaMarkov,
@@ -27,14 +21,12 @@ import {
   type IdNodo,
 } from '../nucleo';
 import {
-  calcularAutoDiseno,
-  type CoordenadaLienzo,
-  type OrientacionDiseno,
-} from './autoDiseno';
-import { NodoGrafo, type NodoFlujoGrafo, type RolConsultaNodo, type RolMantaNodo } from './NodoGrafo';
+  NodoGrafo,
+  type NodoFlujoGrafo,
+  type RolConsultaNodo,
+} from './NodoGrafo';
+import { NotificacionFlotante } from './NotificacionFlotante';
 import { useStoreRed } from './store/useStoreRed';
-
-export { calcularAutoDiseno, type CoordenadaLienzo, type OrientacionDiseno };
 
 const TIPOS_NODOS: NodeTypes = {
   nodoBayes: NodoGrafo,
@@ -63,8 +55,6 @@ function ContenidoLienzo() {
   const conectarArista = useStoreRed((s) => s.conectarArista);
   const establecerNotificacion = useStoreRed((s) => s.establecerNotificacionLienzo);
 
-  const [aristaSeleccionada, setAristaSeleccionada] = useState<string | null>(null);
-
   useEffect(() => {
     if (red.nodos.length === 0) return;
     const t = window.setTimeout(() => {
@@ -79,15 +69,15 @@ function ContenidoLienzo() {
     return new Set<IdNodo>(poda.nodosPodados.map((n) => n.id));
   }, [red, variablesConsulta, evidencia]);
 
-  const rolesManta = useMemo(() => {
-    const mapa = new Map<IdNodo, RolMantaNodo>();
-    if (!idNodoMantaResaltada) return mapa;
+  const nodosManta = useMemo(() => {
+    const conj = new Set<IdNodo>();
+    if (!idNodoMantaResaltada) return conj;
     const m = calcularMantaMarkov(red, idNodoMantaResaltada);
-    mapa.set(idNodoMantaResaltada, 'objetivo');
-    for (const p of m.padres) mapa.set(p, 'padre');
-    for (const h of m.hijos) mapa.set(h, 'hijo');
-    for (const c of m.copadres) mapa.set(c, 'copadre');
-    return mapa;
+    conj.add(idNodoMantaResaltada);
+    for (const p of m.padres) conj.add(p);
+    for (const h of m.hijos) conj.add(h);
+    for (const c of m.copadres) conj.add(c);
+    return conj;
   }, [red, idNodoMantaResaltada]);
 
   const erroresNodos = useMemo(() => {
@@ -114,8 +104,8 @@ function ContenidoLienzo() {
         rol === 'consulta' && trazaActiva?.paso6?.posteriorPorEstado
           ? {
               estado: n.estados[0]!,
-              probabilidad: trazaActiva.paso6.posteriorPorEstado[n.estados[0]!] ?? 0,
-              tieneEvidencia: Object.keys(evidencia).length > 0,
+              probabilidad:
+                trazaActiva.paso6.posteriorPorEstado[n.estados[0]!] ?? 0,
             }
           : undefined;
 
@@ -134,7 +124,7 @@ function ContenidoLienzo() {
           ...(valEv !== undefined ? { valorEvidencia: valEv } : {}),
           seleccionado: idNodoSeleccionado === n.id,
           tieneErrorValidacion: erroresNodos.has(n.id),
-          rolMantaMarkov: rolesManta.get(n.id) ?? null,
+          enMantaMarkov: nodosManta.has(n.id),
           ...(resumenPost !== undefined ? { resumenPosterior: resumenPost } : {}),
         },
       };
@@ -147,7 +137,7 @@ function ContenidoLienzo() {
     trazaActiva,
     idNodoSeleccionado,
     erroresNodos,
-    rolesManta,
+    nodosManta,
   ]);
 
   const [nodes, setNodes] = useState<NodoFlujoGrafo[]>(generarNodosFlujo);
@@ -163,17 +153,14 @@ function ContenidoLienzo() {
     for (const n of red.nodos) {
       for (const p of n.padres) {
         if (!conocidos.has(p)) continue;
-        const idArista = `${p}->${n.id}`;
         const esPodada = nodosPodados.has(p) || nodosPodados.has(n.id);
-        const sel = aristaSeleccionada === idArista;
-        const color = sel ? '#2563eb' : esPodada ? '#94a3b8' : '#475569';
+        const color = esPodada ? '#94a3b8' : '#475569';
 
         lista.push({
-          id: idArista,
+          id: `${p}->${n.id}`,
           source: p,
           target: n.id,
           type: 'smoothstep',
-          selected: sel,
           markerEnd: {
             type: MarkerType.ArrowClosed,
             width: 18,
@@ -182,14 +169,14 @@ function ContenidoLienzo() {
           },
           style: {
             stroke: color,
-            strokeWidth: sel ? 2.5 : 1.7,
+            strokeWidth: 1.7,
             ...(esPodada ? { strokeDasharray: '5 4', opacity: 0.6 } : {}),
           },
         });
       }
     }
     return lista;
-  }, [red.nodos, nodosPodados, aristaSeleccionada]);
+  }, [red.nodos, nodosPodados]);
 
   const manejarCambiosNodos = useCallback(
     (cambios: NodeChange<NodoFlujoGrafo>[]) => {
@@ -217,49 +204,21 @@ function ContenidoLienzo() {
   );
 
   return (
-    <section aria-label="Lienzo interactivo del Grafo Dirigido Acíclico (DAG)" className="relative h-full w-full bg-slate-50 overflow-hidden">
-      {/* Notificación flotante de ciclo evitado o acción */}
+    <section
+      aria-label="Lienzo interactivo del Grafo Dirigido Acíclico (DAG)"
+      className="relative h-full w-full bg-slate-50 overflow-hidden"
+    >
       {notificacion && (
-        <div
-          role={notificacion.tipo === 'error' ? 'alert' : 'status'}
-          aria-live="polite"
-          className={`absolute left-4 right-4 top-4 z-30 flex items-start justify-between gap-2 rounded-xl border px-3 py-2 text-xs shadow-md ${
-            notificacion.tipo === 'error'
-              ? 'border-red-300 bg-red-50 text-red-950'
-              : notificacion.tipo === 'exito'
-                ? 'border-emerald-300 bg-emerald-50 text-emerald-950'
-                : 'border-slate-300 bg-white text-slate-800'
-          }`}
-        >
-          <div className="flex items-start gap-2">
-            {notificacion.tipo === 'error' ? (
-              <AlertTriangle className="h-4 w-4 shrink-0 text-red-600 mt-0.5" aria-hidden="true" />
-            ) : notificacion.tipo === 'exito' ? (
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 mt-0.5" aria-hidden="true" />
-            ) : (
-              <Info className="h-4 w-4 shrink-0 text-blue-600 mt-0.5" aria-hidden="true" />
-            )}
-            <div>
-              <p className="font-semibold">{notificacion.mensaje}</p>
-              {notificacion.rutaCiclo && notificacion.rutaCiclo.length > 0 && (
-                <p className="mt-0.5 font-mono text-[11px] text-red-800">
-                  Ciclo evitado: {notificacion.rutaCiclo.join(' → ')}
-                </p>
-              )}
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => establecerNotificacion(null)}
-            aria-label="Cerrar notificación del lienzo"
-            className="rounded p-0.5 hover:bg-slate-200"
-          >
-            <X className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
-        </div>
+        <NotificacionFlotante
+          tipo={notificacion.tipo}
+          mensaje={notificacion.mensaje}
+          {...(notificacion.rutaCiclo !== undefined
+            ? { rutaCiclo: notificacion.rutaCiclo }
+            : {})}
+          onCerrar={() => establecerNotificacion(null)}
+        />
       )}
 
-      {/* Lienzo limpio sin controles de zoom ni barra flotante inferior */}
       <ReactFlow
         nodes={nodes}
         edges={aristasFlujo}
@@ -270,13 +229,7 @@ function ContenidoLienzo() {
         onNodeDragStop={manejarFinArrastreNodo}
         onConnect={manejarConexion}
         onNodeClick={(_, nodo) => seleccionarNodo(nodo.id)}
-        onPaneClick={() => {
-          seleccionarNodo(null);
-          setAristaSeleccionada(null);
-        }}
-        onEdgeClick={(_, arista) => {
-          setAristaSeleccionada(arista.id);
-        }}
+        onPaneClick={() => seleccionarNodo(null)}
         fitView
         fitViewOptions={{ padding: 0.25 }}
         minZoom={0.2}
@@ -284,7 +237,12 @@ function ContenidoLienzo() {
         snapToGrid
         snapGrid={[12, 12]}
       >
-        <Background variant={BackgroundVariant.Dots} gap={16} size={1} color="#cbd5e1" />
+        <Background
+          variant={BackgroundVariant.Dots}
+          gap={16}
+          size={1}
+          color="#cbd5e1"
+        />
       </ReactFlow>
     </section>
   );

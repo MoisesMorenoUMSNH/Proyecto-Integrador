@@ -1,7 +1,7 @@
 //Tabla Factor Autor Leonardo Soria Raya
 import { formatearNumeroAcademico, type Factor } from '../nucleo';
 
-export interface PropiedadesTablaFactor {
+interface PropiedadesTablaFactor {
   readonly factor: Factor;
   readonly mostrarCalculo?: boolean;
   readonly subtitulo?: string;
