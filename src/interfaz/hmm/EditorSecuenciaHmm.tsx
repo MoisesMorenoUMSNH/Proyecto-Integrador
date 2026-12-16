@@ -1,3 +1,5 @@
+// Autor Cesar Ambris
+
 import { Plus, RotateCcw, X } from 'lucide-react';
 import { MAX_OBSERVACIONES_HMM } from '../../nucleo';
 import { useStoreHmm } from '../store/useStoreHmm';
