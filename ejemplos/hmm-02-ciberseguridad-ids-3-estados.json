@@ -5,7 +5,7 @@
     "id": "hmm-ciberseguridad-ids-3-estados",
     "titulo": "HMM 2: Monitoreo IDS de Red Corporativa (3 estados)",
     "descripcion": "Modela la evolución oculta de un servidor corporativo entre operación Normal, Sospechosa y Comprometida a partir de telemetría observada por un sistema IDS.",
-    "autor": "Modelos Probabilistas · FIE-UMSNH",
+    "autor": "Cesar Ambris",
     "dominio": "Ciberseguridad"
   },
   "estados": [
