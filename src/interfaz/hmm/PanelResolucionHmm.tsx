@@ -1,3 +1,4 @@
+//Autor Leonardo Soria Raya
 import { BookOpen, Check, ChevronRight } from 'lucide-react';
 import {
   MAX_ITERACIONES_BAUM_WELCH,
