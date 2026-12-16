@@ -13,7 +13,7 @@ import type {
 import type { Factor, FilaFactor, ResultadoOperacionEliminacion } from './tipos';
 
 /**
- * Formatea valores numéricos respetando la convención académica de los apuntes del Prof. Mauricio Reyes:
+ * Formatea valores numéricos respetando la convención académica del curso:
  * - Por defecto 4 decimales (ej. 0.3000, 0.0960).
  * - Para probabilidades positivas muy pequeñas < 10^(-(decimales - 1)) (como 0.000991106 en el Ej. 5.1),
  *   conserva 3 cifras significativas en notación decimal fija ("0.000991") en lugar de truncar a "0.0010" o "0.0000".
@@ -187,7 +187,7 @@ export function restringirFactor(
 /**
  * Operador Académico Suma-Producto para el Paso 5.k:
  * Multiplica los m >= 1 factores que contienen a `variable` y marginaliza `variable` en una sola pasada exacta
- * para que `textoCalculo` coincida fila por fila con las tablas del Prof. Mauricio Reyes incluso cuando m >= 3,
+ * para que `textoCalculo` coincida fila por fila con las tablas paso a paso incluso cuando m >= 3,
  * contabilizando con precisión las multiplicaciones escalares ejecutadas:
  *   multiplicaciones = (m >= 2) ? |filas(g_k)| * |estados(Z_k)| * (m - 1) : 0
  */
