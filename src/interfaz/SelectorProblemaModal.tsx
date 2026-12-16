@@ -1,4 +1,4 @@
-//autor Cesar Ambris Salguero 
+//autor Cesar Ambris
 
 import {
   Activity,
