@@ -1,3 +1,5 @@
+//Autor Cesar Ambris
+
 import {
   formatearNumeroAcademico,
   formatearReporteHmmMarkdown,
