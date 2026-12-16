@@ -1,3 +1,5 @@
+//autor Cesar Ambris
+
 import { Check, WandSparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { EPSILON_SUMA_PROBABILIDAD } from '../../nucleo';

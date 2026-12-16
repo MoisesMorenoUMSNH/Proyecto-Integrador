@@ -5,7 +5,7 @@
     "id": "hmm-estudio-examen-2-estados",
     "titulo": "HMM 5: Estudio y Calificaciones (2 estados)",
     "descripcion": "Estado de preparación del estudiante observado mediante notas.",
-    "autor": "Modelos Probabilistas · FIE-UMSNH",
+    "autor": "Cesar Ambris",
     "dominio": "Educación"
   },
   "estados": [
