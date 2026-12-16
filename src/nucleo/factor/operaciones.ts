@@ -144,6 +144,7 @@ export function restringirFactor(
   variable: IdNodo,
   valorObservado: ValorEstado,
 ): Factor {
+  // Si la variable observada no aparece en el alcance del factor, el factor no cambia
   if (!factor.variables.includes(variable)) {
     return factor;
   }
@@ -155,12 +156,14 @@ export function restringirFactor(
     );
   }
 
+  // Eliminamos la variable observada del alcance (pasa a ser constante fija E = e)
   const siguientesVariables = factor.variables.filter((v) => v !== variable);
   const siguientesDominios: Record<IdNodo, readonly ValorEstado[]> = {};
   for (const v of siguientesVariables) {
     siguientesDominios[v] = factor.dominios[v]!;
   }
 
+  // Conservamos únicamente las filas donde variable === valorObservado y proyectamos sus columnas
   const siguientesFilas: FilaFactor[] = factor.filas
     .filter((fila) => fila.asignacion[variable] === valorObservado)
     .map((fila) => ({
@@ -200,6 +203,7 @@ export function eliminarVariableConTraza(
     );
   }
 
+  // Unión de alcances antes de marginalizar: todas las variables que aparecen en al menos un factor de Z
   const variablesPreviasMarginalizacion = ordenarVariablesCanonicamente(
     factoresConZ.flatMap((factor) => factor.variables),
     ordenCanonico,
@@ -211,6 +215,7 @@ export function eliminarVariableConTraza(
     );
   }
 
+  // Reunimos el dominio discreto (lista de estados) de cada variable del alcance combinado
   const todosLosDominios: Record<IdNodo, readonly ValorEstado[]> = {};
   for (const v of variablesPreviasMarginalizacion) {
     const propietario = factoresConZ.find((factor) => factor.dominios[v] !== undefined);
@@ -222,6 +227,7 @@ export function eliminarVariableConTraza(
     todosLosDominios[v] = propietario.dominios[v]!;
   }
 
+  // El alcance del nuevo factor g_k es el alcance combinado MENOS la variable eliminada Z
   const estadosZ = todosLosDominios[variable]!;
   const variablesSalida = variablesPreviasMarginalizacion.filter((v) => v !== variable);
   const dominiosSalida: Record<IdNodo, readonly ValorEstado[]> = {};
@@ -229,23 +235,28 @@ export function eliminarVariableConTraza(
     dominiosSalida[v] = todosLosDominios[v]!;
   }
 
+  // Indexamos cada factor en un Map O(1) para consultar su valor dada cualquier asignación
   const mapasBusqueda = factoresConZ.map((factor) => ({
     variables: factor.variables,
     mapa: construirMapaBusquedaFactor(factor),
   }));
 
+  // Generamos todas las filas del nuevo factor g_k (producto cartesiano de variablesSalida)
   const asignacionesSalida = generarCombinacionesPadres(variablesSalida, dominiosSalida);
   const m = factoresConZ.length;
 
+  // Evaluamos g_k(asignacionSalida) = ∑_{z ∈ dom(Z)} ∏_{f ∈ factoresConZ} f(asignacionSalida, Z = z)
   const filas: FilaFactor[] = asignacionesSalida.map((asignacionSalida) => {
     let sumaTotal = 0;
     const terminosSumaTexto: string[] = [];
 
+    // Sumatoria sobre cada estado posible de la variable eliminada Z
     for (const valorZ of estadosZ) {
       const asignacionCompleta: AsignacionVariables = {
         ...asignacionSalida,
         [variable]: valorZ,
       };
+      // Producto puntual de los m factores compatibles con esta asignación completa
       let valorProducto = 1;
       const factoresProductoTexto: string[] = [];
 
@@ -268,6 +279,7 @@ export function eliminarVariableConTraza(
     };
   });
 
+  // Conteo exacto de multiplicaciones escalares (multiplicar m números requiere m - 1 productos)
   const multiplicaciones =
     m >= 2 ? asignacionesSalida.length * estadosZ.length * (m - 1) : 0;
   const nombresFactores = factoresConZ.map((factor) => factor.id).join(' · ');
@@ -295,6 +307,7 @@ export function multiplicarFactoresFinalesConTraza(
   variablesConsulta: readonly IdNodo[],
   dominiosConsulta: Readonly<Record<IdNodo, readonly ValorEstado[]>>,
 ): { readonly factor: Factor; readonly multiplicaciones: number } {
+  // Todas las combinaciones de estados de las variables de consulta Q
   const asignacionesConsulta = generarCombinacionesPadres(
     variablesConsulta,
     dominiosConsulta,
@@ -304,6 +317,8 @@ export function multiplicarFactoresFinalesConTraza(
     mapa: construirMapaBusquedaFactor(factor),
   }));
 
+  // Para cada asignación q ∈ dom(Q), multiplicamos todos los factores restantes: f_final(q) = ∏ f_r(q)
+  // (el resultado todavía NO está normalizado; su suma sobre q será P(E = e))
   const filas: FilaFactor[] = asignacionesConsulta.map((asignacionQ) => {
     if (mapasBusqueda.length === 0) {
       return {
@@ -330,6 +345,7 @@ export function multiplicarFactoresFinalesConTraza(
     };
   });
 
+  // Multiplicar r factores por cada fila de Q cuesta |dom(Q)| · (r - 1) multiplicaciones
   const r = factoresRestantes.length;
   const multiplicaciones = r >= 2 ? asignacionesConsulta.length * (r - 1) : 0;
 

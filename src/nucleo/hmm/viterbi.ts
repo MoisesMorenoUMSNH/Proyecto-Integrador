@@ -13,6 +13,7 @@ import type {
 } from './tipos';
 import { mapearIndicesObservaciones, validarEntradaEjecucionHmm } from './validadores';
 
+// Convierte p -> ln(p) tratando p = 0 como -∞ (transición o emisión imposible)
 function logSeguro(probabilidad: number): number {
   return probabilidad > 0 ? Math.log(probabilidad) : -Infinity;
 }
@@ -26,6 +27,7 @@ export function ejecutarViterbi(
   observaciones: readonly string[],
   opciones: OpcionesViterbi = {},
 ): ResultadoViterbiHmm {
+  // Validamos primero que π, A, B sumen 1 y que O pertenezca al alfabeto V
   const errores = validarEntradaEjecucionHmm(modelo, observaciones);
   if (errores.length > 0) {
     return { exito: false, errores };
@@ -37,9 +39,13 @@ export function ejecutarViterbi(
   const indicesObs = mapearIndicesObservaciones(modelo, observaciones);
   const pasos: PasoTiempoViterbi[] = [];
 
+  // Mantenemos δ_{t-1}(i) en dos espacios en paralelo:
+  // - deltaPrevio: producto directo de probabilidades (para revisar a mano)
+  // - logDeltaPrevio: suma de logaritmos ln δ_{t-1}(i) (inmune al underflow)
   let deltaPrevio = new Array<number>(n).fill(0);
   let logDeltaPrevio = new Array<number>(n).fill(-Infinity);
 
+  // Recorrido temporal t = 1, 2, ..., T
   for (let idxT = 0; idxT < tTotal; idxT += 1) {
     const t = idxT + 1;
     const idxObs = indicesObs[idxT]!;
@@ -50,11 +56,15 @@ export function ejecutarViterbi(
     const logDeltaActual = new Array<number>(n).fill(-Infinity);
     const celdas: CeldaViterbi[] = [];
 
+    // Para cada estado destino j calculamos el mejor camino que termina en j en el instante t
     for (let j = 0; j < n; j += 1) {
       const estadoDestino = modelo.estados[j]!;
+      // Probabilidad de emitir la observación actual O_t desde el estado j: b_j(O_t)
       const bjo = modelo.B[j]![idxObs]!;
 
       if (esInicializacion) {
+        // PASO 1 — Inicialización (t = 1):
+        // δ_1(j) = π_j · b_j(O_1),   ln δ_1(j) = ln π_j + ln b_j(O_1),   ψ_1(j) = 0
         const piJ = modelo.pi[j]!;
         const delta = piJ * bjo;
         const logDelta = logSeguro(piJ) + logSeguro(bjo);
@@ -75,6 +85,8 @@ export function ejecutarViterbi(
           textoCalculo: `${formatearNumeroAcademico(piJ)} × ${formatearNumeroAcademico(bjo)} = ${formatearNumeroAcademico(delta)}`,
         });
       } else {
+        // PASO 2 — Recursión (t >= 2):
+        // Evaluamos todos los estados origen i = 1..N candidatos a llegar al estado j
         const candidatos: CandidatoTransicionViterbi[] = [];
         let hayProductoDirectoPositivo = false;
         let hayLogFinito = false;
@@ -82,6 +94,7 @@ export function ejecutarViterbi(
         for (let i = 0; i < n; i += 1) {
           const dPrev = deltaPrevio[i]!;
           const aij = modelo.A[i]![j]!;
+          // Puntaje candidato: δ_{t-1}(i) · a_{ij}  (en log: ln δ_{t-1}(i) + ln a_{ij})
           const producto = dPrev * aij;
           const logProducto = logDeltaPrevio[i]! + logSeguro(aij);
           if (producto > 0) hayProductoDirectoPositivo = true;
@@ -97,6 +110,8 @@ export function ejecutarViterbi(
           });
         }
 
+        // Si el usuario pidió log O si los productos directos sufrieron underflow a 0,
+        // comparamos en espacio logarítmico para elegir el verdadero máximo sin perder precisión
         const compararEnLog = usoLogaritmo || (!hayProductoDirectoPositivo && hayLogFinito);
         let indiceMejor = 0;
         for (let i = 1; i < n; i += 1) {
@@ -111,6 +126,8 @@ export function ejecutarViterbi(
           }
         }
 
+        // El ganador define ψ_t(j) = argmax_i [δ_{t-1}(i) · a_{ij}]
+        // y δ_t(j) = [max_i δ_{t-1}(i) · a_{ij}] · b_j(O_t)
         const ganador = candidatos[indiceMejor]!;
         const delta = ganador.producto * bjo;
         const logDelta = ganador.logProducto + logSeguro(bjo);
@@ -153,11 +170,13 @@ export function ejecutarViterbi(
       latexPaso,
     });
 
+    // Avanzamos δ para el siguiente paso de tiempo t + 1
     deltaPrevio = deltaActual;
     logDeltaPrevio = logDeltaActual;
   }
 
-  // Terminación en t = T
+  // PASO 3 — Terminación en t = T:
+  // Elegimos el estado final ganador q_T* = argmax_i δ_T(i) y su probabilidad P* = δ_T(q_T*)
   const hayDeltaFinalPositivo = deltaPrevio.some((v) => v > 0);
   const hayLogFinalFinito = logDeltaPrevio.some((v) => Number.isFinite(v));
   const terminarEnLog = usoLogaritmo || (!hayDeltaFinalPositivo && hayLogFinalFinito);
@@ -182,7 +201,8 @@ export function ejecutarViterbi(
       ? deltaFinalDirecto
       : Math.exp(logProbabilidadOptima);
 
-  // Backtracking de t = T hacia t = 1
+  // PASO 4 — Backtracking (reconstrucción de la ruta óptima Q* de t = T hacia t = 1):
+  // Seguimos los punteros guardados: q_t* = ψ_{t+1}(q_{t+1}*)
   const indicesOptimos = new Array<number>(tTotal);
   const pasosBacktracking: PasoBacktrackingViterbi[] = [];
   let cursorIndice = indiceEstadoFinal;
@@ -208,9 +228,12 @@ export function ejecutarViterbi(
 
     indiceSiguiente = cursorIndice;
     idSiguiente = estado.id;
+    // Saltamos al estado predecesor óptimo guardado en ψ_t(cursorIndice)
     cursorIndice = celda.indicePrevio ?? 0;
   }
 
+  // Calculamos qué fracción de la probabilidad total representa la ruta óptima:
+  // P(Q* | O, λ) = P(Q*, O | λ) / P(O | λ) = exp(ln P* - ln P(O | λ))
   const forward = ejecutarForward(modelo, observaciones);
   const probabilidadCondicionalOptima =
     esSecuenciaImposible || forward.esSecuenciaImposible

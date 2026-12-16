@@ -51,6 +51,11 @@ interface ResultadoPasoE {
   readonly xi: number[][][];
 }
 
+/**
+ * PASO E (Expectation): calcula las probabilidades posteriores esperadas dadas O y λ actual:
+ * - ξ_t(i, j) = P(q_t = S_i, q_{t+1} = S_j | O, λ)  para t = 1 .. T-1
+ * - γ_t(i)    = P(q_t = S_i | O, λ)                  para t = 1 .. T
+ */
 function calcularPasoE(
   modelo: ModeloHMM,
   forward: TrazaForwardHmm,
@@ -61,11 +66,14 @@ function calcularPasoE(
   const xi: number[][][] = [];
   const gamma: number[][] = new Array<number[]>(tTotal);
 
+  // Para cada transición temporal t -> t+1 (t = 1 .. T-1)
   for (let idxT = 0; idxT < tTotal - 1; idxT += 1) {
     const pasoF = forward.pasos[idxT]!;
     const pasoBSig = backward.pasos[idxT + 1]!;
     const idxObsSig = pasoBSig.indiceObservacion;
 
+    // 1) Numerador de ξ_t(i, j): α̂_t(i) · a_{ij} · b_j(O_{t+1}) · β̂_{t+1}(j)
+    // Al usar α̂ y β̂ escalados con los mismos c_t, el factor de escala común se cancela al normalizar
     const matrizXi = Array.from({ length: n }, () => new Array<number>(n).fill(0));
     let sumaTotal = 0;
 
@@ -82,6 +90,8 @@ function calcularPasoE(
       }
     }
 
+    // 2) Normalizamos ξ_t para que ∑_i ∑_j ξ_t(i, j) = 1
+    //    y obtenemos γ_t(i) = ∑_{j=1}^N ξ_t(i, j) (probabilidad de estar en S_i en el tiempo t)
     const filaGamma = new Array<number>(n).fill(0);
     for (let i = 0; i < n; i += 1) {
       let sumaFila = 0;
@@ -98,7 +108,7 @@ function calcularPasoE(
     gamma[idxT] = filaGamma;
   }
 
-  // En t = T: γ_T(i) ∝ α̂_T(i) * β̂_T(i)
+  // 3) En el último instante t = T no hay transición saliente, así que γ_T(i) ∝ α̂_T(i) · β̂_T(i)
   const ultimoIdx = tTotal - 1;
   const pasoFT = forward.pasos[ultimoIdx]!;
   const pasoBT = backward.pasos[ultimoIdx]!;
@@ -117,6 +127,10 @@ interface ResultadoPasoM {
   readonly sumasGammaT1aT: number[];
 }
 
+/**
+ * PASO M (Maximization): reestima los parámetros λ̄ = (π̄, Ā, B̄) usando las frecuencias
+ * esperadas γ y ξ calculadas en el Paso E.
+ */
 function ejecutarPasoM(
   modeloPrevio: ModeloHMM,
   indicesObs: readonly number[],
@@ -127,7 +141,12 @@ function ejecutarPasoM(
   const m = modeloPrevio.simbolos.length;
   const tTotal = indicesObs.length;
 
+  // 1) Reestimación del vector inicial: π̄_i = γ_1(i)
   const nuevaPi = normalizarVectorProbabilidad(gamma[0]!);
+
+  // Precalculamos los dos denominadores de ocupación esperada para cada estado i:
+  // - sumasGammaT1aTMinus1[i] = ∑_{t=1}^{T-1} γ_t(i)  (veces esperadas saliendo de S_i -> denominador de A)
+  // - sumasGammaT1aT[i]       = ∑_{t=1}^{T}   γ_t(i)  (veces esperadas estando en S_i -> denominador de B)
   const sumasGammaT1aTMinus1 = new Array<number>(n).fill(0);
   const sumasGammaT1aT = new Array<number>(n).fill(0);
 
@@ -140,10 +159,13 @@ function ejecutarPasoM(
     sumasGammaT1aT[i] = sumaParcial + gamma[tTotal - 1]![i]!;
   }
 
+  // 2) Reestimación de la matriz de transición A:
+  //    ā_{ij} = [ ∑_{t=1}^{T-1} ξ_t(i, j) ] / [ ∑_{t=1}^{T-1} γ_t(i) ]
   const nuevaA: number[][] = [];
   for (let i = 0; i < n; i += 1) {
     const denomA = sumasGammaT1aTMinus1[i]!;
     if (tTotal <= 1 || denomA <= 0) {
+      // Si el estado i nunca tuvo ocupación esperada (denominador 0), se conserva su fila previa
       nuevaA.push([...modeloPrevio.A[i]!]);
     } else {
       const fila = new Array<number>(n).fill(0);
@@ -154,10 +176,13 @@ function ejecutarPasoM(
         }
         fila[j] = num / denomA;
       }
+      // Renormalizamos para absorber errores mínimos de redondeo IEEE-754
       nuevaA.push(normalizarVectorProbabilidad(fila));
     }
   }
 
+  // 3) Reestimación de la matriz de emisión B:
+  //    b̄_i(k) = [ ∑_{t=1..T : O_t = v_k} γ_t(i) ] / [ ∑_{t=1}^{T} γ_t(i) ]
   const nuevaB: number[][] = [];
   for (let i = 0; i < n; i += 1) {
     const denomB = sumasGammaT1aT[i]!;
@@ -168,6 +193,7 @@ function ejecutarPasoM(
       for (let k = 0; k < m; k += 1) {
         let num = 0;
         for (let idxT = 0; idxT < tTotal; idxT += 1) {
+          // Solo acumulamos γ_t(i) en los instantes donde realmente se observó el símbolo v_k
           if (indicesObs[idxT] === k) {
             num += gamma[idxT]![i]!;
           }
@@ -212,6 +238,7 @@ export function ejecutarBaumWelch(
   }
 
   const decisionAlgoritmo = seleccionarAlgoritmoPorProblema('aprendizaje-hmm');
+  // Evaluamos el modelo inicial λ^(0) con Forward para obtener la log-verosimilitud base
   let modeloActual = modelo;
   let forwardActual = ejecutarForward(modeloActual, observaciones);
 
@@ -224,6 +251,7 @@ export function ejecutarBaumWelch(
     },
   ];
 
+  // Si P(O | λ^(0)) = 0, ninguna trayectoria produce O y EM no puede reestimar parámetros
   if (forwardActual.esSecuenciaImposible) {
     return {
       exito: true,
@@ -247,7 +275,9 @@ export function ejecutarBaumWelch(
   let motivoParada: MotivoParadaBaumWelch = 'maximo-iteraciones';
   let esMonotona = true;
 
+  // Ciclo EM: cada iteración alterna Forward-Backward (Paso E) y reestimación (Paso M)
   for (let iter = 1; iter <= maxIteraciones; iter += 1) {
+    // 1) Ejecutamos Backward usando los mismos factores de escala c_t de Forward
     const factoresEscala = forwardActual.pasos.map((p) => p.factorEscala);
     const backwardActual = ejecutarBackward(
       modeloActual,
@@ -255,14 +285,17 @@ export function ejecutarBaumWelch(
       factoresEscala,
     );
 
+    // 2) Paso E (γ, ξ) y Paso M (nuevos parámetros π̄, Ā, B̄)
     const { gamma, xi } = calcularPasoE(modeloActual, forwardActual, backwardActual);
     const { modeloActualizado, sumasGammaT1aTMinus1, sumasGammaT1aT } =
       ejecutarPasoM(modeloActual, forwardActual.indicesObservaciones, gamma, xi);
 
+    // 3) Reevaluamos la log-verosimilitud del nuevo modelo λ^(iter) y medimos la mejora Δ
     const forwardNuevo = ejecutarForward(modeloActualizado, observaciones);
     const deltaLogProbabilidad =
       forwardNuevo.logProbabilidad - forwardActual.logProbabilidad;
 
+    // Por propiedad de EM, Δ ln P debe ser >= 0 (toleramos -1e-11 por redondeo flotante)
     if (deltaLogProbabilidad < -1e-11) {
       esMonotona = false;
     }
@@ -292,9 +325,11 @@ export function ejecutarBaumWelch(
       deltaLogProbabilidad,
     });
 
+    // Avanzamos λ^(iter) -> λ actual para la siguiente iteración
     modeloActual = modeloActualizado;
     forwardActual = forwardNuevo;
 
+    // 4) Criterio de parada: si |Δ ln P| < tolerancia (ej. 1e-6), alcanzó un óptimo local
     if (Math.abs(deltaLogProbabilidad) < tolerancia) {
       convergio = true;
       motivoParada = 'convergencia-tolerancia';
