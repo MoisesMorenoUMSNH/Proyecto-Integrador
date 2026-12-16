@@ -4,7 +4,7 @@
   "metadatos": {
     "id": "hmm-diagnostico-sistema-8-estados",
     "titulo": "HMM 6: Diagnóstico de Clúster (8 estados)",
-    "autor": "Modelos Probabilistas · FIE-UMSNH",
+    "autor": "Moises Moreno Cortez",
     "dominio": "Sistemas"
   },
   "estados": [

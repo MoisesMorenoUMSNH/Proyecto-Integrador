@@ -5,7 +5,7 @@
     "id": "hmm-moneda-justa-cargada-2-estados",
     "titulo": "HMM 4: Moneda Justa y Cargada (2 estados)",
     "descripcion": "Dos monedas (justa y cargada) con lanzamientos Cara o Cruz.",
-    "autor": "Modelos Probabilistas · FIE-UMSNH",
+    "autor": "Moises Moreno Cortez",
     "dominio": "Probabilidad Básica"
   },
   "estados": [

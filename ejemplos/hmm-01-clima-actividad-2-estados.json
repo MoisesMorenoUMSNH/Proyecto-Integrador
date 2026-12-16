@@ -5,7 +5,7 @@
     "id": "hmm-clima-actividad-2-estados",
     "titulo": "HMM 1: Clima y Actividades Diarias (2 estados)",
     "descripcion": "Modelo clásico de 2 estados ocultos (Soleado y Lluvioso) con 3 observaciones diarias para verificar manualmente los algoritmos Forward, Backward, Viterbi y Baum-Welch.",
-    "autor": "Modelos Probabilistas · FIE-UMSNH",
+    "autor": "Moises Moreno Cortez",
     "dominio": "Ejemplo Clásico"
   },
   "estados": [

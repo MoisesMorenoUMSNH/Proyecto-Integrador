@@ -4,7 +4,7 @@
   "metadatos": {
     "id": "hmm-videojuegos-comportamiento-6-estados",
     "titulo": "HMM 5: Táctica de IA en Partida (6 estados)",
-    "autor": "Modelos Probabilistas · FIE-UMSNH",
+    "autor": "Moises Moreno Cortez",
     "dominio": "Videojuegos"
   },
   "estados": [

@@ -4,7 +4,7 @@
   "metadatos": {
     "id": "hmm-redes-trafico-5-estados",
     "titulo": "HMM 4: Estado de Servidor y Tráfico (5 estados)",
-    "autor": "Modelos Probabilistas · FIE-UMSNH",
+    "autor": "Moises Moreno Cortez",
     "dominio": "Redes"
   },
   "estados": [
