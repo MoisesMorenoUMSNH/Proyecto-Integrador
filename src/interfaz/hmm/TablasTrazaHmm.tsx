@@ -1,3 +1,4 @@
+//Autor Leonardo Soria Raya
 import { useState } from 'react';
 import {
   formatearNumeroAcademico,

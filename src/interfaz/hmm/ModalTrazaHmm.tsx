@@ -1,3 +1,4 @@
+//Autor Leonardo Soria Raya
 import { Check, ShieldCheck, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { formatearNumeroAcademico } from '../../nucleo';

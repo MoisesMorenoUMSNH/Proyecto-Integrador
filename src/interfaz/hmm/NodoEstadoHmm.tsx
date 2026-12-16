@@ -1,3 +1,4 @@
+//Autor Leonardo Soria Raya
 import { Handle, Position, type Node, type NodeProps } from '@xyflow/react';
 import { memo } from 'react';
 import { formatearNumeroAcademico } from '../../nucleo';

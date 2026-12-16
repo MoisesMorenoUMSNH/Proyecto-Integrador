@@ -5,7 +5,7 @@
     "id": "hmm-trafico-semaforo-3-estados",
     "titulo": "HMM 6: Tráfico Urbano (3 estados)",
     "descripcion": "Flujo vehicular oculto inferido por velocidad observada.",
-    "autor": "Modelos Probabilistas · FIE-UMSNH",
+    "autor": "Leonardo Soria Raya",
     "dominio": "Tránsito"
   },
   "estados": [

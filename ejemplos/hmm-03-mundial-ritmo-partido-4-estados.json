@@ -5,7 +5,7 @@
     "id": "hmm-mundial-ritmo-partido-4-estados",
     "titulo": "HMM 3: Ritmo Táctico en Partido del Mundial (4 estados)",
     "descripcion": "Extiende el dominio deportivo de la Fase 1 modelando las fases tácticas ocultas de una selección durante un partido (Dominio, Transición, Repliegue y Presión) a partir de eventos observables.",
-    "autor": "Modelos Probabilistas · FIE-UMSNH",
+    "autor": "Leonardo Soria Raya ",
     "dominio": "Deportes"
   },
   "estados": [
