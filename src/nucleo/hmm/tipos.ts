@@ -14,7 +14,7 @@ export const MIN_OBSERVACIONES_HMM = 1;
 export const MAX_OBSERVACIONES_HMM = 50;
 
 export const DEFAULT_MAX_ITERACIONES_BAUM_WELCH = 25;
-export const MAX_ITERACIONES_BAUM_WELCH = 200;
+export const MAX_ITERACIONES_BAUM_WELCH = 20000;
 export const DEFAULT_TOLERANCIA_BAUM_WELCH = 1e-6;
 
 /** Tipos de problema seleccionables por el usuario al iniciar o cambiar de tarea. */
